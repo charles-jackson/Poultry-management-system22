@@ -41,7 +41,7 @@ const Navbar = () => {
               </li>
             )}
 
-            {/* Admin Links: Home, Dashboard, Employees */}
+            {/* Admin Links */}
             {user && user.role === 'Admin' && (
               <>
                 <li className="nav-item">
@@ -54,12 +54,22 @@ const Navbar = () => {
                     Employees
                   </NavLink>
                 </li>
+                <li className="nav-item">
+                  <NavLink className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')} to="/attendance">
+                    📋 Attendance
+                  </NavLink>
+                </li>
               </>
             )}
 
-            {/* User Links: Chickens, Feed, Vaccination, Eggs, Sales, Expenses */}
+            {/* User / Staff Links */}
             {user && user.role === 'User' && (
               <>
+                <li className="nav-item">
+                  <NavLink className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')} to="/attendance">
+                    📋 Attendance
+                  </NavLink>
+                </li>
                 <li className="nav-item">
                   <NavLink className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')} to="/chickens">
                     Chickens

@@ -27,6 +27,7 @@ app.use('/api/employees', require('./routes/employeeRoutes'));
 app.use('/api/sales', require('./routes/salesRoutes'));
 app.use('/api/expenses', require('./routes/expenseRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
+app.use('/api/attendance', require('./routes/attendanceRoutes'));
 
 // Health check endpoint
 app.get('/', (req, res) => {

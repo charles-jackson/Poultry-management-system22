@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -17,6 +17,7 @@ import SalesManagement from './pages/SalesManagement';
 import ExpenseManagement from './pages/ExpenseManagement';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Attendance from './pages/Attendance';
 
 // Styles
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -109,6 +110,15 @@ function App() {
                 element={
                   <ProtectedRoute allowedRoles={['User']}>
                     <ExpenseManagement />
+                  </ProtectedRoute>
+                }
+              />
+              {/* Attendance: Both Admin & User */}
+              <Route
+                path="/attendance"
+                element={
+                  <ProtectedRoute>
+                    <Attendance />
                   </ProtectedRoute>
                 }
               />
