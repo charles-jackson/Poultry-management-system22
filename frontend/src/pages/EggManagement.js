@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import API from '../services/api';
 import './EggManagement.css';
 
 const EggManagement = () => {
+  const { t, i18n } = useTranslation();
   const [eggs, setEggs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -54,7 +56,7 @@ const EggManagement = () => {
     setFormData((prev) => {
       const updated = { ...prev, [name]: value };
       if (Number(updated.brokenEggs) > Number(updated.totalEggs) && updated.totalEggs !== '') {
-        setFormError('⚠️ Broken eggs cannot be greater than total eggs!');
+        setFormError(`⚠️ ${t('egg.brokenGreaterError')}`);
       } else {
         setFormError('');
       }
@@ -100,7 +102,7 @@ const EggManagement = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (broken > total) {
-      setFormError('⚠️ Broken eggs cannot be greater than total eggs!');
+      setFormError(`⚠️ ${t('egg.brokenGreaterError')}`);
       return;
     }
     try {
@@ -112,17 +114,17 @@ const EggManagement = () => {
       setShowModal(false);
       fetchEggs();
     } catch (err) {
-      setFormError(err.response?.data?.message || 'Operation failed');
+      setFormError(err.response?.data?.message || t('common.opFailed'));
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this egg production record?')) {
+    if (window.confirm(t('egg.deleteConfirm'))) {
       try {
         await API.delete(`/eggs/${id}`);
         fetchEggs();
       } catch (err) {
-        alert(err.response?.data?.message || 'Delete failed');
+        alert(err.response?.data?.message || t('common.deleteFailed'));
       }
     }
   };
@@ -160,11 +162,11 @@ const EggManagement = () => {
   const handleQuickSellSubmit = async (e) => {
     e.preventDefault();
     if (sellQty <= 0) {
-      setSellError('⚠️ Quantity must be greater than 0');
+      setSellError(`⚠️ ${t('egg.qtyZeroError')}`);
       return;
     }
     if (sellQty > sellAvailable) {
-      setSellError(`⚠️ Cannot sell ${sellQty} eggs. Only ${sellAvailable} eggs available in this batch.`);
+      setSellError(`⚠️ ${t('egg.cannotSellMoreError', { qty: sellQty, avail: sellAvailable })}`);
       return;
     }
     try {
@@ -180,9 +182,9 @@ const EggManagement = () => {
       });
       setShowSellModal(false);
       fetchEggs();
-      alert(`✅ Sale recorded successfully! ${sellQty} eggs deducted. Remaining batch balance: ${sellRemainingStock} eggs.`);
+      alert(`✅ ${t('egg.saleSuccessMsg', { qty: sellQty, rem: sellRemainingStock })}`);
     } catch (err) {
-      setSellError(err.response?.data?.message || 'Sale recording failed');
+      setSellError(err.response?.data?.message || t('common.opFailed'));
     }
   };
 
@@ -206,11 +208,11 @@ const EggManagement = () => {
         {/* Header */}
         <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
           <div>
-            <h1 className="fw-bold text-success mb-1">🥚 Egg Production & Inventory Management</h1>
-            <p className="text-muted mb-0">Record daily egg harvests, track sold eggs, and monitor real-time available stock balance</p>
+            <h1 className="fw-bold text-success mb-1">🥚 {t('egg.title')}</h1>
+            <p className="text-muted mb-0">{t('egg.subtitle')}</p>
           </div>
           <button className="btn btn-success-glow fw-bold px-4 py-2" onClick={openAddModal}>
-            ➕ Add Production Entry
+            ➕ {t('egg.add')}
           </button>
         </div>
 
@@ -220,9 +222,9 @@ const EggManagement = () => {
             <div className="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Total Harvested</div>
-                  <h3 className="fw-extrabold text-dark mb-0">{totalEggsHarvested.toLocaleString()} Eggs</h3>
-                  <small className="text-muted">{totalGoodEggs.toLocaleString()} good eggs</small>
+                  <div className="text-muted fw-semibold fs-7">{t('egg.totalHarvested')}</div>
+                  <h3 className="fw-extrabold text-dark mb-0">{totalEggsHarvested.toLocaleString()} {t('common.eggsUnit')}</h3>
+                  <small className="text-muted">{totalGoodEggs.toLocaleString()} {t('egg.goodEggsCount')}</small>
                 </div>
                 <div className="fs-1 text-secondary">🥚</div>
               </div>
@@ -232,9 +234,9 @@ const EggManagement = () => {
             <div className="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Broken Eggs</div>
+                  <div className="text-muted fw-semibold fs-7">{t('egg.brokenEggs')}</div>
                   <h3 className="fw-extrabold text-danger mb-0">{totalBrokenEggs.toLocaleString()}</h3>
-                  <small className="text-danger fw-semibold">Damaged during harvest</small>
+                  <small className="text-danger fw-semibold">{t('egg.damagedHarvest')}</small>
                 </div>
                 <div className="fs-1">💔</div>
               </div>
@@ -244,9 +246,9 @@ const EggManagement = () => {
             <div className="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Total Eggs Sold</div>
-                  <h3 className="fw-extrabold text-primary mb-0">{totalSoldEggs.toLocaleString()} Eggs</h3>
-                  <small className="text-primary fw-semibold">Auto-synced to Sales</small>
+                  <div className="text-muted fw-semibold fs-7">{t('egg.totalSold')}</div>
+                  <h3 className="fw-extrabold text-primary mb-0">{totalSoldEggs.toLocaleString()} {t('common.eggsUnit')}</h3>
+                  <small className="text-primary fw-semibold">{t('egg.autoSyncedSales')}</small>
                 </div>
                 <div className="fs-1">💰</div>
               </div>
@@ -256,9 +258,9 @@ const EggManagement = () => {
             <div className="card stat-card border-0 shadow-sm rounded-4 p-3 bg-success-subtle border border-success h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-success-emphasis fw-bold fs-7">Current Stock Balance</div>
-                  <h3 className="fw-extrabold text-success mb-0">{totalAvailableEggBalance.toLocaleString()} Eggs</h3>
-                  <small className="text-success fw-semibold">Available for sale / use</small>
+                  <div className="text-success-emphasis fw-bold fs-7">{t('egg.stockBalance')}</div>
+                  <h3 className="fw-extrabold text-success mb-0">{totalAvailableEggBalance.toLocaleString()} {t('common.eggsUnit')}</h3>
+                  <small className="text-success fw-semibold">{t('egg.availableForSale')}</small>
                 </div>
                 <div className="fs-1">🧺</div>
               </div>
@@ -273,13 +275,13 @@ const EggManagement = () => {
               <input
                 type="text"
                 className="form-control rounded-3 border-success-subtle"
-                placeholder="🔍 Search by chicken breed..."
+                placeholder={`🔍 ${t('egg.searchPlaceholder')}`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <div className="col-12 col-md-6 text-md-end text-muted fw-semibold">
-              Total Harvest Batches: {filteredEggs.length}
+              {t('egg.totalBatches')}: {filteredEggs.length}
             </div>
           </div>
         </div>
@@ -290,12 +292,12 @@ const EggManagement = () => {
             {loading ? (
               <div className="text-center py-5">
                 <div className="spinner-border text-success" role="status"></div>
-                <p className="mt-2 text-muted">Loading egg production data...</p>
+                <p className="mt-2 text-muted">{t('egg.loading')}</p>
               </div>
             ) : filteredEggs.length === 0 ? (
               <div className="text-center py-5 text-muted">
-                <h5>No egg production records found.</h5>
-                <p className="mb-0">Click "Add Production Entry" to log today's egg harvest.</p>
+                <h5>{t('egg.noRecords')}</h5>
+                <p className="mb-0">{t('egg.noRecordsHint')}</p>
               </div>
             ) : (
               <div className="table-responsive">
@@ -303,16 +305,16 @@ const EggManagement = () => {
                   <thead className="table-success">
                     <tr>
                       <th>#</th>
-                      <th>Breed</th>
-                      <th>Production Date</th>
-                      <th>Total</th>
-                      <th>Broken</th>
-                      <th>Good Eggs</th>
-                      <th>Sold Eggs</th>
-                      <th>Available Balance</th>
-                      <th>Price / Egg</th>
-                      <th>Total Value</th>
-                      <th>Actions</th>
+                      <th>{t('common.breed')}</th>
+                      <th>{t('egg.productionDate')}</th>
+                      <th>{t('common.total')}</th>
+                      <th>{t('egg.brokenShort')}</th>
+                      <th>{t('egg.goodEggs')}</th>
+                      <th>{t('egg.soldEggs')}</th>
+                      <th>{t('egg.availableBalance')}</th>
+                      <th>{t('egg.pricePerEggShort')}</th>
+                      <th>{t('egg.totalValue')}</th>
+                      <th>{t('common.actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -324,7 +326,7 @@ const EggManagement = () => {
                           <td className="fw-bold">{index + 1}</td>
                           <td className="fw-bold text-dark">{egg.breed}</td>
                           <td className="text-muted">
-                            {new Date(egg.productionDate).toLocaleDateString()}
+                            {new Date(egg.productionDate).toLocaleDateString(i18n.language)}
                           </td>
                           <td className="fw-bold">{egg.totalEggs}</td>
                           <td>
@@ -340,7 +342,7 @@ const EggManagement = () => {
                           <td>
                             {(egg.soldEggs || 0) > 0 ? (
                               <span className="badge bg-primary-subtle text-primary border border-primary px-2 py-1">
-                                🍳 {egg.soldEggs} sold
+                                🍳 {egg.soldEggs} {t('egg.soldLabel')}
                               </span>
                             ) : (
                               <span className="text-muted">—</span>
@@ -349,11 +351,11 @@ const EggManagement = () => {
                           <td>
                             {isLowStock ? (
                               <span className="badge bg-light text-muted border px-2 py-1">
-                                0 in stock (Sold out)
+                                {t('egg.inStockZero')}
                               </span>
                             ) : (
                               <span className="badge bg-success px-3 py-2 fw-bold">
-                                🥚 {balance} in stock
+                                🥚 {balance} {t('egg.inStockCount')}
                               </span>
                             )}
                           </td>
@@ -363,23 +365,23 @@ const EggManagement = () => {
                             <div className="d-flex gap-2">
                               <button
                                 className="btn btn-sm btn-outline-success fw-bold hover-lift"
-                                title="Sell eggs from this batch"
+                                title={t('egg.sellTitle')}
                                 onClick={() => openQuickSellModal(egg)}
                                 disabled={balance <= 0}
                               >
-                                🛒 Sell
+                                🛒 {t('egg.sellBtn')}
                               </button>
                               <button
                                 className="btn btn-sm btn-outline-primary fw-bold hover-lift"
                                 onClick={() => openEditModal(egg)}
                               >
-                                ✏️ Edit
+                                ✏️ {t('common.edit')}
                               </button>
                               <button
                                 className="btn btn-sm btn-outline-danger fw-bold hover-lift"
                                 onClick={() => handleDelete(egg._id)}
                               >
-                                🗑️ Delete
+                                🗑️ {t('common.delete')}
                               </button>
                             </div>
                           </td>
@@ -401,7 +403,7 @@ const EggManagement = () => {
             <div className="modal-content rounded-4 border-0 shadow">
               <div className="modal-header bg-success text-white">
                 <h5 className="modal-title fw-bold">
-                  {isEditing ? '✏️ Edit Egg Production Record' : '🥚 Add Egg Production Entry'}
+                  {isEditing ? `✏️ ${t('egg.editTitle')}` : `🥚 ${t('egg.addTitle')}`}
                 </h5>
                 <button
                   type="button"
@@ -417,19 +419,19 @@ const EggManagement = () => {
 
                   <div className="row g-3 mb-3">
                     <div className="col-6">
-                      <label className="form-label fw-bold">Chicken Breed</label>
+                      <label className="form-label fw-bold">{t('chicken.breed')}</label>
                       <input
                         type="text"
                         className="form-control"
                         name="breed"
                         required
-                        placeholder="e.g. Lohmann Brown"
+                        placeholder={t('egg.breedPlaceholder')}
                         value={formData.breed}
                         onChange={handleInputChange}
                       />
                     </div>
                     <div className="col-6">
-                      <label className="form-label fw-bold">Production Date</label>
+                      <label className="form-label fw-bold">{t('egg.productionDate')}</label>
                       <input
                         type="date"
                         className="form-control"
@@ -443,27 +445,27 @@ const EggManagement = () => {
 
                   <div className="row g-3 mb-3">
                     <div className="col-6">
-                      <label className="form-label fw-bold">Total Eggs Collected</label>
+                      <label className="form-label fw-bold">{t('egg.totalEggs')}</label>
                       <input
                         type="number"
                         className="form-control"
                         name="totalEggs"
                         required
                         min="0"
-                        placeholder="Total Eggs"
+                        placeholder={t('egg.totalEggs')}
                         value={formData.totalEggs}
                         onChange={handleInputChange}
                       />
                     </div>
                     <div className="col-6">
-                      <label className="form-label fw-bold">Broken Eggs</label>
+                      <label className="form-label fw-bold">{t('egg.brokenEggs')}</label>
                       <input
                         type="number"
                         className="form-control"
                         name="brokenEggs"
                         required
                         min="0"
-                        placeholder="Broken Eggs"
+                        placeholder={t('egg.brokenEggs')}
                         value={formData.brokenEggs}
                         onChange={handleInputChange}
                       />
@@ -471,7 +473,7 @@ const EggManagement = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Price per Egg (₹)</label>
+                    <label className="form-label fw-bold">{t('egg.pricePerEgg')}</label>
                     <input
                       type="number"
                       className="form-control"
@@ -479,7 +481,7 @@ const EggManagement = () => {
                       required
                       min="0"
                       step="0.01"
-                      placeholder="0.25"
+                      placeholder="6.00"
                       value={formData.pricePerEgg}
                       onChange={handleInputChange}
                     />
@@ -488,11 +490,11 @@ const EggManagement = () => {
                   {/* Real-time Calculation Card */}
                   <div className="card bg-success-subtle border-success rounded-3 p-3 mb-3">
                     <div className="d-flex justify-content-between mb-1">
-                      <span className="fw-bold text-dark">Computed Good Eggs:</span>
-                      <span className="fw-bold text-success fs-6">{calculatedGoodEggs} eggs</span>
+                      <span className="fw-bold text-dark">{t('egg.calcGoodEggs')}</span>
+                      <span className="fw-bold text-success fs-6">{calculatedGoodEggs} {t('common.eggsUnit')}</span>
                     </div>
                     <div className="d-flex justify-content-between">
-                      <span className="fw-bold text-dark">Computed Total Harvest Value:</span>
+                      <span className="fw-bold text-dark">{t('egg.calcTotalValue')}</span>
                       <span className="fw-extrabold text-success fs-5">₹{calculatedTotalAmount.toFixed(2)}</span>
                     </div>
                   </div>
@@ -504,14 +506,14 @@ const EggManagement = () => {
                     className="btn btn-secondary fw-bold"
                     onClick={() => setShowModal(false)}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                   <button
                     type="submit"
                     className="btn btn-success fw-bold px-4"
                     disabled={!!formError}
                   >
-                    {isEditing ? 'Save Changes' : 'Save Record'}
+                    {isEditing ? t('common.save') : t('common.saveRecord')}
                   </button>
                 </div>
               </form>
@@ -527,7 +529,7 @@ const EggManagement = () => {
             <div className="modal-content rounded-4 border-0 shadow">
               <div className="modal-header bg-success text-white">
                 <h5 className="modal-title fw-bold">
-                  🛒 Quick Sell Eggs ({sellEggBatch.breed})
+                  🛒 {t('egg.quickSellTitle')} ({sellEggBatch.breed})
                 </h5>
                 <button
                   type="button"
@@ -545,21 +547,21 @@ const EggManagement = () => {
                   <div className="alert alert-success d-flex align-items-center gap-2 mb-3 py-2">
                     <span className="fs-4">🧺</span>
                     <div style={{ fontSize: '0.88rem' }}>
-                      <strong>Batch Stock Available:</strong> <strong>{sellAvailable}</strong> eggs.
+                      <strong>{t('egg.batchStockAvail')}</strong> <strong>{sellAvailable}</strong> {t('common.eggsUnit')}.
                       {sellQty > 0 && (
-                        <div>Remaining Balance after sale: <strong className="text-success">{sellRemainingStock}</strong> eggs</div>
+                        <div>{t('egg.remainingAfterSale')} <strong className="text-success">{sellRemainingStock}</strong> {t('common.eggsUnit')}</div>
                       )}
                     </div>
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Customer / Buyer Name</label>
+                    <label className="form-label fw-bold">{t('egg.customerName')}</label>
                     <input
                       type="text"
                       className="form-control"
                       name="customerName"
                       required
-                      placeholder="e.g. City Bakery, John Doe"
+                      placeholder={t('egg.customerPlaceholder')}
                       value={sellForm.customerName}
                       onChange={handleSellInputChange}
                     />
@@ -567,7 +569,7 @@ const EggManagement = () => {
 
                   <div className="row g-3 mb-3">
                     <div className="col-6">
-                      <label className="form-label fw-bold">Quantity to Sell</label>
+                      <label className="form-label fw-bold">{t('egg.qtyToSell')}</label>
                       <input
                         type="number"
                         className="form-control"
@@ -575,16 +577,16 @@ const EggManagement = () => {
                         required
                         min="1"
                         max={sellAvailable}
-                        placeholder={`Max ${sellAvailable}`}
+                        placeholder={`${t('egg.maxLabel')} ${sellAvailable}`}
                         value={sellForm.quantity}
                         onChange={handleSellInputChange}
                       />
                       {sellQty > sellAvailable && (
-                        <small className="text-danger fw-bold">Exceeds available stock ({sellAvailable})!</small>
+                        <small className="text-danger fw-bold">{t('egg.exceedsStock', { avail: sellAvailable })}</small>
                       )}
                     </div>
                     <div className="col-6">
-                      <label className="form-label fw-bold">Price per Egg (₹)</label>
+                      <label className="form-label fw-bold">{t('egg.pricePerEgg')}</label>
                       <input
                         type="number"
                         className="form-control"
@@ -600,7 +602,7 @@ const EggManagement = () => {
 
                   <div className="row g-3 mb-3">
                     <div className="col-6">
-                      <label className="form-label fw-bold">Sale Date</label>
+                      <label className="form-label fw-bold">{t('egg.saleDate')}</label>
                       <input
                         type="date"
                         className="form-control"
@@ -611,7 +613,7 @@ const EggManagement = () => {
                       />
                     </div>
                     <div className="col-6">
-                      <label className="form-label fw-bold">Amount Paid by Customer (₹)</label>
+                      <label className="form-label fw-bold">{t('egg.amountPaid')}</label>
                       <input
                         type="number"
                         className="form-control"
@@ -628,22 +630,22 @@ const EggManagement = () => {
                   {/* Summary Card */}
                   <div className="card bg-light border-0 rounded-3 p-3 text-end">
                     <div className="d-flex justify-content-between mb-1">
-                      <span className="text-muted fs-7">Total Invoice Amount:</span>
+                      <span className="text-muted fs-7">{t('egg.totalInvoice')}</span>
                       <span className="fw-bold text-success fs-5">₹{sellTotal.toFixed(2)}</span>
                     </div>
                     <div className="d-flex justify-content-between mb-1">
-                      <span className="text-muted fs-7">Payment Status:</span>
+                      <span className="text-muted fs-7">{t('egg.paymentStatus')}</span>
                       <span className="fw-semibold">
                         {sellBalanceDue > 0 ? (
-                          <span className="text-danger">⚠️ Balance Due: ₹{sellBalanceDue.toFixed(2)}</span>
+                          <span className="text-danger">⚠️ {t('egg.balanceDue')} ₹{sellBalanceDue.toFixed(2)}</span>
                         ) : (
-                          <span className="text-success">✅ Paid in Full</span>
+                          <span className="text-success">✅ {t('egg.paidFull')}</span>
                         )}
                       </span>
                     </div>
                     <div className="d-flex justify-content-between">
-                      <span className="text-muted fs-7">Batch Remaining Egg Balance:</span>
-                      <span className="fw-bold text-success fs-6">{sellRemainingStock} eggs</span>
+                      <span className="text-muted fs-7">{t('egg.batchRemaining')}</span>
+                      <span className="fw-bold text-success fs-6">{sellRemainingStock} {t('common.eggsUnit')}</span>
                     </div>
                   </div>
                 </div>
@@ -654,14 +656,14 @@ const EggManagement = () => {
                     className="btn btn-secondary fw-bold"
                     onClick={() => setShowSellModal(false)}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                   <button
                     type="submit"
                     className="btn btn-success fw-bold px-4"
                     disabled={sellQty <= 0 || sellQty > sellAvailable}
                   >
-                    Confirm Sale & Deduct Stock
+                    {t('egg.confirmSaleDeduct')}
                   </button>
                 </div>
               </form>

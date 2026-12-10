@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import API from '../services/api';
 import './ExpenseManagement.css';
 
 const ExpenseManagement = () => {
+  const { t, i18n } = useTranslation();
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -19,6 +21,22 @@ const ExpenseManagement = () => {
   });
 
   const [showModal, setShowModal] = useState(false);
+
+  const translateCategory = (cat) => {
+    const map = {
+      'Chicken Purchase': t('expense.chickenPurchase'),
+      'Feed Purchase': t('expense.feedPurchase'),
+      'Vaccination & Medicine': t('expense.vaccination'),
+      'Utilities & Water': t('expense.utilities'),
+      Salaries: t('expense.salaries'),
+      'Equipment & Maintenance': t('expense.equipment'),
+      'Transport & Fuel': t('expense.transport'),
+      Other: t('expense.other'),
+    };
+    return map[cat] || cat;
+  };
+
+  const normalizeRupees = (text) => (text ? String(text).replace(/\$(\d)/g, '₹$1') : '');
 
   useEffect(() => {
     fetchExpenses();
@@ -62,7 +80,7 @@ const ExpenseManagement = () => {
       description: ex.description,
       amount: ex.amount,
       date: new Date(ex.date).toISOString().split('T')[0],
-      remarks: ex.remarks || '',
+      remarks: normalizeRupees(ex.remarks || ''),
     });
     setShowModal(true);
   };
@@ -78,17 +96,17 @@ const ExpenseManagement = () => {
       setShowModal(false);
       fetchExpenses();
     } catch (err) {
-      alert(err.response?.data?.message || 'Operation failed');
+      alert(err.response?.data?.message || t('common.opFailed'));
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this expense record?')) {
+    if (window.confirm(t('expense.deleteConfirm'))) {
       try {
         await API.delete(`/expenses/${id}`);
         fetchExpenses();
       } catch (err) {
-        alert(err.response?.data?.message || 'Failed to delete record');
+        alert(err.response?.data?.message || t('common.deleteFailed'));
       }
     }
   };
@@ -108,11 +126,11 @@ const ExpenseManagement = () => {
         {/* Header Section */}
         <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
           <div>
-            <h1 className="fw-bold text-danger mb-1">💸 Farm Expense Management</h1>
-            <p className="text-muted mb-0">Track chicken flock purchases, feed costs, utilities, medicines, and farm maintenance</p>
+            <h1 className="fw-bold text-danger mb-1">💸 {t('expense.title')}</h1>
+            <p className="text-muted mb-0">{t('expense.subtitle')}</p>
           </div>
           <button className="btn btn-danger-glow fw-bold px-4 py-2" onClick={openAddModal}>
-            ➕ Add Expense Entry
+            ➕ {t('expense.add')}
           </button>
         </div>
 
@@ -122,7 +140,7 @@ const ExpenseManagement = () => {
             <div className="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Total Recorded Expenses</div>
+                  <div className="text-muted fw-semibold fs-7">{t('expense.totalExpenses')}</div>
                   <h3 className="fw-extrabold text-danger mb-0">₹{totalExpense.toLocaleString(undefined, { minimumFractionDigits: 2 })}</h3>
                 </div>
                 <div className="fs-1 text-danger">🧾</div>
@@ -138,13 +156,13 @@ const ExpenseManagement = () => {
               <input
                 type="text"
                 className="form-control rounded-3 border-danger-subtle"
-                placeholder="🔍 Search category, description, or remarks..."
+                placeholder={`🔍 ${t('expense.searchPlaceholder')}`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <div className="col-12 col-md-6 text-md-end text-muted fw-semibold">
-              Expense Records: {filteredExpenses.length}
+              {t('expense.totalRecords')}: {filteredExpenses.length}
             </div>
           </div>
         </div>
@@ -155,12 +173,12 @@ const ExpenseManagement = () => {
             {loading ? (
               <div className="text-center py-5">
                 <div className="spinner-border text-danger" role="status"></div>
-                <p className="mt-2 text-muted">Loading expense logs...</p>
+                <p className="mt-2 text-muted">{t('expense.loading')}</p>
               </div>
             ) : filteredExpenses.length === 0 ? (
               <div className="text-center py-5 text-muted">
-                <h5>No expense records found.</h5>
-                <p className="mb-0">Click "Add Expense Entry" or purchase chickens from outside to see expenses here.</p>
+                <h5>{t('expense.noRecords')}</h5>
+                <p className="mb-0">{t('expense.noRecordsHint')}</p>
               </div>
             ) : (
               <div className="table-responsive">
@@ -168,12 +186,12 @@ const ExpenseManagement = () => {
                   <thead className="table-danger">
                     <tr>
                       <th>#</th>
-                      <th>Category</th>
-                      <th>Description</th>
-                      <th>Amount</th>
-                      <th>Date</th>
-                      <th>Remarks</th>
-                      <th>Actions</th>
+                      <th>{t('expense.category')}</th>
+                      <th>{t('common.description')}</th>
+                      <th>{t('common.amount')}</th>
+                      <th>{t('common.date')}</th>
+                      <th>{t('common.remarks')}</th>
+                      <th>{t('common.actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -190,28 +208,28 @@ const ExpenseManagement = () => {
                                   : 'bg-danger-subtle text-danger border border-danger'
                               }`}
                             >
-                              {isChicken ? '🐔 Chicken Purchase' : ex.category}
+                              {isChicken ? `🐔 ${t('expense.chickenPurchase')}` : translateCategory(ex.category)}
                             </span>
                           </td>
-                          <td className="fw-semibold text-dark">{ex.description}</td>
+                          <td className="fw-semibold text-dark">{normalizeRupees(ex.description)}</td>
                           <td className="fw-extrabold text-danger">₹{Number(ex.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                           <td className="text-muted">
-                            {new Date(ex.date).toLocaleDateString()}
+                            {new Date(ex.date).toLocaleDateString(i18n.language)}
                           </td>
-                          <td className="text-muted">{ex.remarks || '—'}</td>
+                          <td className="text-muted">{normalizeRupees(ex.remarks) || '—'}</td>
                           <td>
                             <div className="d-flex gap-2">
                               <button
                                 className="btn btn-sm btn-outline-primary fw-bold hover-lift"
                                 onClick={() => openEditModal(ex)}
                               >
-                                ✏️ Edit
+                                ✏️ {t('common.edit')}
                               </button>
                               <button
                                 className="btn btn-sm btn-outline-danger fw-bold hover-lift"
                                 onClick={() => handleDelete(ex._id)}
                               >
-                                🗑️ Delete
+                                🗑️ {t('common.delete')}
                               </button>
                             </div>
                           </td>
@@ -233,7 +251,7 @@ const ExpenseManagement = () => {
             <div className="modal-content rounded-4 border-0 shadow">
               <div className="modal-header bg-danger text-white">
                 <h5 className="modal-title fw-bold">
-                  {isEditing ? '✏️ Edit Expense Entry' : '💸 Log New Farm Expense'}
+                  {isEditing ? `✏️ ${t('expense.editTitle')}` : `💸 ${t('expense.addTitle')}`}
                 </h5>
                 <button
                   type="button"
@@ -245,25 +263,25 @@ const ExpenseManagement = () => {
                 <div className="modal-body p-4">
                   <div className="row g-3 mb-3">
                     <div className="col-6">
-                      <label className="form-label fw-bold">Expense Category</label>
+                      <label className="form-label fw-bold">{t('expense.expenseCategory')}</label>
                       <select
                         className="form-select"
                         name="category"
                         value={formData.category}
                         onChange={handleInputChange}
                       >
-                        <option value="Chicken Purchase">🐔 Chicken Purchase</option>
-                        <option value="Feed Purchase">Feed Purchase</option>
-                        <option value="Vaccination & Medicine">Vaccination & Medicine</option>
-                        <option value="Utilities & Water">Utilities & Water</option>
-                        <option value="Salaries">Salaries</option>
-                        <option value="Equipment & Maintenance">Equipment & Maintenance</option>
-                        <option value="Transport & Fuel">Transport & Fuel</option>
-                        <option value="Other">Other</option>
+                        <option value="Chicken Purchase">🐔 {t('expense.chickenPurchase')}</option>
+                        <option value="Feed Purchase">{t('expense.feedPurchase')}</option>
+                        <option value="Vaccination & Medicine">{t('expense.vaccination')}</option>
+                        <option value="Utilities & Water">{t('expense.utilities')}</option>
+                        <option value="Salaries">{t('expense.salaries')}</option>
+                        <option value="Equipment & Maintenance">{t('expense.equipment')}</option>
+                        <option value="Transport & Fuel">{t('expense.transport')}</option>
+                        <option value="Other">{t('expense.other')}</option>
                       </select>
                     </div>
                     <div className="col-6">
-                      <label className="form-label fw-bold">Amount (₹)</label>
+                      <label className="form-label fw-bold">{t('expense.amountRupees')}</label>
                       <input
                         type="number"
                         className="form-control"
@@ -279,20 +297,20 @@ const ExpenseManagement = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Description</label>
+                    <label className="form-label fw-bold">{t('common.description')}</label>
                     <input
                       type="text"
                       className="form-control"
                       name="description"
                       required
-                      placeholder="e.g. Purchased 100 Broilers from local market"
+                      placeholder={t('expense.descPlaceholder')}
                       value={formData.description}
                       onChange={handleInputChange}
                     />
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Date</label>
+                    <label className="form-label fw-bold">{t('common.date')}</label>
                     <input
                       type="date"
                       className="form-control"
@@ -304,12 +322,12 @@ const ExpenseManagement = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Remarks / Supplier Notes (Optional)</label>
+                    <label className="form-label fw-bold">{t('expense.remarksLabel')}</label>
                     <textarea
                       className="form-control"
                       name="remarks"
                       rows="2"
-                      placeholder="Payment details, receipt number, vendor details..."
+                      placeholder={t('expense.remarksPlaceholder')}
                       value={formData.remarks}
                       onChange={handleInputChange}
                     ></textarea>
@@ -322,10 +340,10 @@ const ExpenseManagement = () => {
                     className="btn btn-secondary fw-bold"
                     onClick={() => setShowModal(false)}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                   <button type="submit" className="btn btn-danger fw-bold px-4">
-                    {isEditing ? 'Save Changes' : 'Record Expense'}
+                    {isEditing ? t('common.save') : t('expense.recordExpense')}
                   </button>
                 </div>
               </form>

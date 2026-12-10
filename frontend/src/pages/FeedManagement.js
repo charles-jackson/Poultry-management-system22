@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import API from '../services/api';
 import './FeedManagement.css';
 
 const FeedManagement = () => {
+  const { t, i18n } = useTranslation();
   const [feeds, setFeeds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -21,6 +23,28 @@ const FeedManagement = () => {
   });
 
   const [showModal, setShowModal] = useState(false);
+
+  const translateFeedType = (type) => {
+    const map = {
+      'Starter Feed': t('feed.starterFeed'),
+      'Grower Feed': t('feed.growerFeed'),
+      'Layer Feed': t('feed.layerFeed'),
+      'Broiler Feed': t('feed.broilerFeed'),
+      'Finisher Feed': t('feed.finisherFeed'),
+      Other: t('feed.other'),
+    };
+    return map[type] || type;
+  };
+
+  const translateUnit = (u) => {
+    const map = {
+      Kg: t('common.kg'),
+      Bags: t('feed.bags'),
+      Ton: t('feed.ton'),
+      Grams: t('feed.grams'),
+    };
+    return map[u] || u;
+  };
 
   useEffect(() => {
     fetchFeeds();
@@ -45,6 +69,7 @@ const FeedManagement = () => {
 
   // Live auto calculation
   const calculatedTotalCost = (Number(formData.quantity) || 0) * (Number(formData.price) || 0);
+  const formattedTotalCost = `₹${calculatedTotalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const openAddModal = () => {
     setIsEditing(false);
@@ -87,17 +112,17 @@ const FeedManagement = () => {
       setShowModal(false);
       fetchFeeds();
     } catch (err) {
-      alert(err.response?.data?.message || 'Operation failed');
+      alert(err.response?.data?.message || t('common.opFailed'));
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this feed inventory record? Any linked expense entry will also be deleted.')) {
+    if (window.confirm(t('feed.deleteConfirm'))) {
       try {
         await API.delete(`/feed/${id}`);
         fetchFeeds();
       } catch (err) {
-        alert(err.response?.data?.message || 'Delete failed');
+        alert(err.response?.data?.message || t('common.deleteFailed'));
       }
     }
   };
@@ -112,7 +137,7 @@ const FeedManagement = () => {
   const totalStockKg = feeds.reduce((acc, f) => {
     const q = Number(f.quantity) || 0;
     if (f.unit === 'Ton') return acc + q * 1000;
-    if (f.unit === 'Bags') return acc + q * 50; // standard approx 50kg bag
+    if (f.unit === 'Bags') return acc + q * 50;
     if (f.unit === 'Grams') return acc + q / 1000;
     return acc + q;
   }, 0);
@@ -125,11 +150,11 @@ const FeedManagement = () => {
         {/* Header */}
         <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
           <div>
-            <h1 className="fw-bold text-success mb-1">🌾 Feed Inventory Management</h1>
-            <p className="text-muted mb-0">Track poultry feed stock, suppliers, unit costs, and automatic expense synchronization</p>
+            <h1 className="fw-bold text-success mb-1">🌾 {t('feed.title')}</h1>
+            <p className="text-muted mb-0">{t('feed.subtitle')}</p>
           </div>
           <button className="btn btn-success-glow fw-bold px-4 py-2" onClick={openAddModal}>
-            ➕ Add Feed Entry
+            ➕ {t('feed.add')}
           </button>
         </div>
 
@@ -139,8 +164,8 @@ const FeedManagement = () => {
             <div className="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Total Feed Stock (~Kg)</div>
-                  <h3 className="fw-extrabold text-success mb-0">{Math.round(totalStockKg).toLocaleString()} Kg</h3>
+                  <div className="text-muted fw-semibold fs-7">{t('feed.totalFeedStock')}</div>
+                  <h3 className="fw-extrabold text-success mb-0">{Math.round(totalStockKg).toLocaleString()} {t('common.kg')}</h3>
                 </div>
                 <div className="fs-1">🌾</div>
               </div>
@@ -150,7 +175,7 @@ const FeedManagement = () => {
             <div className="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Total Feed Expenses</div>
+                  <div className="text-muted fw-semibold fs-7">{t('feed.totalFeedExpenses')}</div>
                   <h3 className="fw-extrabold text-danger mb-0">₹{totalSpend.toLocaleString(undefined, { minimumFractionDigits: 2 })}</h3>
                 </div>
                 <div className="fs-1">💸</div>
@@ -166,13 +191,13 @@ const FeedManagement = () => {
               <input
                 type="text"
                 className="form-control rounded-3 border-success-subtle"
-                placeholder="🔍 Search feed name, type, or supplier..."
+                placeholder={`🔍 ${t('feed.searchPlaceholder')}`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <div className="col-12 col-md-6 text-md-end text-muted fw-semibold">
-              Total Feed Records: {filteredFeeds.length}
+              {t('feed.totalRecords')}: {filteredFeeds.length}
             </div>
           </div>
         </div>
@@ -183,12 +208,12 @@ const FeedManagement = () => {
             {loading ? (
               <div className="text-center py-5">
                 <div className="spinner-border text-success" role="status"></div>
-                <p className="mt-2 text-muted">Loading feed inventory...</p>
+                <p className="mt-2 text-muted">{t('feed.loading')}</p>
               </div>
             ) : filteredFeeds.length === 0 ? (
               <div className="text-center py-5 text-muted">
-                <h5>No feed stock recorded yet.</h5>
-                <p className="mb-0">Click "Add Feed Entry" to log feed purchases.</p>
+                <h5>{t('feed.noRecords')}</h5>
+                <p className="mb-0">{t('feed.noRecordsHint')}</p>
               </div>
             ) : (
               <div className="table-responsive">
@@ -196,14 +221,14 @@ const FeedManagement = () => {
                   <thead className="table-success">
                     <tr>
                       <th>#</th>
-                      <th>Feed Name</th>
-                      <th>Category Type</th>
-                      <th>Quantity</th>
-                      <th>Price/Unit</th>
-                      <th>Total Cost & Expense</th>
-                      <th>Supplier</th>
-                      <th>Date</th>
-                      <th>Actions</th>
+                      <th>{t('feed.feedName')}</th>
+                      <th>{t('feed.categoryType')}</th>
+                      <th>{t('common.quantity')}</th>
+                      <th>{t('feed.pricePerUnitShort')}</th>
+                      <th>{t('feed.totalCostExpense')}</th>
+                      <th>{t('feed.supplierCol')}</th>
+                      <th>{t('common.date')}</th>
+                      <th>{t('common.actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -215,22 +240,22 @@ const FeedManagement = () => {
                           <td className="fw-bold text-dark">{feed.feedName}</td>
                           <td>
                             <span className="badge bg-success-subtle text-success border px-3 py-2 fw-semibold">
-                              {feed.feedType}
+                              {translateFeedType(feed.feedType)}
                             </span>
                           </td>
                           <td className="fw-bold">
-                            {feed.quantity} {feed.unit}
+                            {feed.quantity} {translateUnit(feed.unit)}
                           </td>
                           <td>₹{feed.price}</td>
                           <td>
                             <div className="fw-bold text-success">₹{Number(cost).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-                            <small className="text-danger fw-semibold" title="Synced to Expense Management">
-                              💸 Synced Expense
+                            <small className="text-danger fw-semibold" title={t('feed.syncedExpense')}>
+                              💸 {t('feed.syncedExpense')}
                             </small>
                           </td>
                           <td className="text-muted">{feed.supplier}</td>
                           <td className="text-muted">
-                            {new Date(feed.date).toLocaleDateString()}
+                            {new Date(feed.date).toLocaleDateString(i18n.language)}
                           </td>
                           <td>
                             <div className="d-flex gap-2">
@@ -238,13 +263,13 @@ const FeedManagement = () => {
                                 className="btn btn-sm btn-outline-primary fw-bold hover-lift"
                                 onClick={() => openEditModal(feed)}
                               >
-                                ✏️ Edit
+                                ✏️ {t('common.edit')}
                               </button>
                               <button
                                 className="btn btn-sm btn-outline-danger fw-bold hover-lift"
                                 onClick={() => handleDelete(feed._id)}
                               >
-                                🗑️ Delete
+                                🗑️ {t('common.delete')}
                               </button>
                             </div>
                           </td>
@@ -266,7 +291,7 @@ const FeedManagement = () => {
             <div className="modal-content rounded-4 border-0 shadow">
               <div className="modal-header bg-success text-white">
                 <h5 className="modal-title fw-bold">
-                  {isEditing ? '✏️ Edit Feed Inventory' : '🌾 Add New Feed Purchase'}
+                  {isEditing ? `✏️ ${t('feed.editTitle')}` : `🌾 ${t('feed.addTitle')}`}
                 </h5>
                 <button
                   type="button"
@@ -280,22 +305,19 @@ const FeedManagement = () => {
                   <div className="alert alert-warning border-warning d-flex align-items-center gap-2 mb-3 py-2">
                     <span className="fs-4">💡</span>
                     <div style={{ fontSize: '0.88rem' }}>
-                      <strong>Expense Integration Active:</strong> When saved, this purchase total of{' '}
-                      <strong>
-                        ₹{calculatedTotalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </strong>{' '}
-                      will automatically be added under <strong>Expense Management</strong> as <em>"Feed Purchase"</em>.
+                      <strong>{t('feed.expenseBannerTitle')}</strong>{' '}
+                      {t('feed.expenseBannerText', { amount: formattedTotalCost })}
                     </div>
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Feed Name</label>
+                    <label className="form-label fw-bold">{t('feed.feedName')}</label>
                     <input
                       type="text"
                       className="form-control"
                       name="feedName"
                       required
-                      placeholder="e.g. Premium Layer Mash, Broiler Starter"
+                      placeholder={t('feed.feedPlaceholder')}
                       value={formData.feedName}
                       onChange={handleInputChange}
                     />
@@ -303,53 +325,53 @@ const FeedManagement = () => {
 
                   <div className="row g-3 mb-3">
                     <div className="col-6">
-                      <label className="form-label fw-bold">Feed Type</label>
+                      <label className="form-label fw-bold">{t('feed.feedType')}</label>
                       <select
                         className="form-select"
                         name="feedType"
                         value={formData.feedType}
                         onChange={handleInputChange}
                       >
-                        <option value="Starter Feed">Starter Feed</option>
-                        <option value="Grower Feed">Grower Feed</option>
-                        <option value="Layer Feed">Layer Feed</option>
-                        <option value="Broiler Feed">Broiler Feed</option>
-                        <option value="Finisher Feed">Finisher Feed</option>
-                        <option value="Other">Other</option>
+                        <option value="Starter Feed">{t('feed.starterFeed')}</option>
+                        <option value="Grower Feed">{t('feed.growerFeed')}</option>
+                        <option value="Layer Feed">{t('feed.layerFeed')}</option>
+                        <option value="Broiler Feed">{t('feed.broilerFeed')}</option>
+                        <option value="Finisher Feed">{t('feed.finisherFeed')}</option>
+                        <option value="Other">{t('feed.other')}</option>
                       </select>
                     </div>
                     <div className="col-6">
-                      <label className="form-label fw-bold">Unit</label>
+                      <label className="form-label fw-bold">{t('feed.unit')}</label>
                       <select
                         className="form-select"
                         name="unit"
                         value={formData.unit}
                         onChange={handleInputChange}
                       >
-                        <option value="Kg">Kg</option>
-                        <option value="Bags">Bags</option>
-                        <option value="Ton">Ton</option>
-                        <option value="Grams">Grams</option>
+                        <option value="Kg">{t('common.kg')}</option>
+                        <option value="Bags">{t('feed.bags')}</option>
+                        <option value="Ton">{t('feed.ton')}</option>
+                        <option value="Grams">{t('feed.grams')}</option>
                       </select>
                     </div>
                   </div>
 
                   <div className="row g-3 mb-3">
                     <div className="col-6">
-                      <label className="form-label fw-bold">Quantity</label>
+                      <label className="form-label fw-bold">{t('common.quantity')}</label>
                       <input
                         type="number"
                         className="form-control"
                         name="quantity"
                         required
                         min="0"
-                        placeholder="Quantity"
+                        placeholder={t('common.quantity')}
                         value={formData.quantity}
                         onChange={handleInputChange}
                       />
                     </div>
                     <div className="col-6">
-                      <label className="form-label fw-bold">Price per Unit (₹)</label>
+                      <label className="form-label fw-bold">{t('feed.pricePerUnit')}</label>
                       <input
                         type="number"
                         className="form-control"
@@ -366,27 +388,25 @@ const FeedManagement = () => {
 
                   {/* Auto Calculated Total Cost Display */}
                   <div className="alert alert-success d-flex justify-content-between align-items-center mb-3 py-2">
-                    <span className="fw-bold">Calculated Purchase Cost:</span>
-                    <span className="fs-5 fw-extrabold text-success">
-                      ₹{calculatedTotalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
+                    <span className="fw-bold">{t('feed.calcCost')}</span>
+                    <span className="fs-5 fw-extrabold text-success">{formattedTotalCost}</span>
                   </div>
 
                   <div className="row g-3 mb-3">
                     <div className="col-6">
-                      <label className="form-label fw-bold">Supplier Name</label>
+                      <label className="form-label fw-bold">{t('feed.supplier')}</label>
                       <input
                         type="text"
                         className="form-control"
                         name="supplier"
                         required
-                        placeholder="e.g. AgriFeed Supplies Co."
+                        placeholder={t('feed.supplierPlaceholder')}
                         value={formData.supplier}
                         onChange={handleInputChange}
                       />
                     </div>
                     <div className="col-6">
-                      <label className="form-label fw-bold">Purchase Date</label>
+                      <label className="form-label fw-bold">{t('feed.purchaseDate')}</label>
                       <input
                         type="date"
                         className="form-control"
@@ -405,10 +425,10 @@ const FeedManagement = () => {
                     className="btn btn-secondary fw-bold"
                     onClick={() => setShowModal(false)}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                   <button type="submit" className="btn btn-success fw-bold px-4">
-                    {isEditing ? 'Save Changes' : 'Save & Record Expense'}
+                    {isEditing ? t('common.save') : t('feed.saveRecordExpense')}
                   </button>
                 </div>
               </form>

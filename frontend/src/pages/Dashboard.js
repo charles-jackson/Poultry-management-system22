@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import API from '../services/api';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -7,6 +8,7 @@ import {
 import './Dashboard.css';
 
 const Dashboard = () => {
+  const { t } = useTranslation();
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -38,18 +40,32 @@ const Dashboard = () => {
     profit: 0,
   };
 
+  const translateCategory = (cat) => {
+    const map = {
+      'Chicken Purchase': t('expense.chickenPurchase'),
+      'Feed Purchase': t('expense.feedPurchase'),
+      'Vaccination & Medicine': t('expense.vaccination'),
+      'Utilities & Water': t('expense.utilities'),
+      Salaries: t('expense.salaries'),
+      'Equipment & Maintenance': t('expense.equipment'),
+      'Transport & Fuel': t('expense.transport'),
+      Other: t('expense.other'),
+    };
+    return map[cat] || cat || t('expense.other');
+  };
+
   // Prepare chart data
   const financialData = [
-    { name: 'Total Sales', amount: summary.totalSales, fill: '#2e7d32' },
-    { name: 'Total Expenses', amount: summary.totalExpenses, fill: '#d32f2f' },
-    { name: 'Net Profit', amount: summary.profit, fill: summary.profit >= 0 ? '#1976d2' : '#ed6c02' },
+    { name: t('dashboard.totalSales'), amount: summary.totalSales, fill: '#2e7d32' },
+    { name: t('dashboard.totalExpenses'), amount: summary.totalExpenses, fill: '#d32f2f' },
+    { name: t('dashboard.netProfitShort'), amount: summary.profit, fill: summary.profit >= 0 ? '#1976d2' : '#ed6c02' },
   ];
 
   const COLORS = ['#2e7d32', '#1976d2', '#ed6c02', '#9c27b0', '#00bcd4', '#795548', '#607d8b'];
 
   const expenseCategoryData = dashboardData?.expenseByCategory
     ? dashboardData.expenseByCategory.map((item) => ({
-        name: item._id || 'Other',
+        name: translateCategory(item._id),
         value: item.total,
       }))
     : [];
@@ -61,19 +77,19 @@ const Dashboard = () => {
         <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
           <div>
             <h1 className="dashboard-title text-success fw-bold mb-1">
-              📊 Executive Farm Dashboard
+              📊 {t('dashboard.title')}
             </h1>
-            <p className="text-muted mb-0">Overview of operational metrics, sales, expenses and net profit</p>
+            <p className="text-muted mb-0">{t('dashboard.subtitle')}</p>
           </div>
           <button className="btn btn-outline-success fw-bold shadow-sm" onClick={fetchDashboard}>
-            🔄 Refresh Metrics
+            🔄 {t('dashboard.refresh')}
           </button>
         </div>
 
         {loading ? (
           <div className="text-center py-5">
             <div className="spinner-border text-success" role="status" style={{ width: '3rem', height: '3rem' }}></div>
-            <p className="mt-3 text-muted">Calculating farm analytics...</p>
+            <p className="mt-3 text-muted">{t('dashboard.calculating')}</p>
           </div>
         ) : (
           <>
@@ -84,11 +100,11 @@ const Dashboard = () => {
                 <div className="card stat-card stat-chickens shadow-sm border-0 h-100">
                   <div className="card-body">
                     <div className="d-flex align-items-center justify-content-between mb-2">
-                      <span className="stat-label text-muted fw-bold">TOTAL CHICKENS</span>
+                      <span className="stat-label text-muted fw-bold text-uppercase">{t('dashboard.totalChickens')}</span>
                       <span className="stat-icon">🐔</span>
                     </div>
                     <h2 className="stat-number fw-bold text-dark">{summary.totalChickens.toLocaleString()}</h2>
-                    <small className="text-success fw-semibold">Live flock count</small>
+                    <small className="text-success fw-semibold">{t('dashboard.liveFlock')}</small>
                   </div>
                 </div>
               </div>
@@ -98,14 +114,14 @@ const Dashboard = () => {
                 <div className="card stat-card stat-eggs shadow-sm border-0 h-100">
                   <div className="card-body">
                     <div className="d-flex align-items-center justify-content-between mb-2">
-                      <span className="stat-label text-muted fw-bold">EGG BALANCE</span>
+                      <span className="stat-label text-muted fw-bold text-uppercase">{t('dashboard.eggBalance')}</span>
                       <span className="stat-icon">🥚</span>
                     </div>
                     <h2 className="stat-number fw-bold text-success">
                       {(summary.eggBalance !== undefined ? summary.eggBalance : Math.max(0, summary.goodEggsCount - (summary.totalEggsSold || 0))).toLocaleString()}
                     </h2>
                     <small className="text-muted fw-semibold">
-                      {summary.totalEggsSold || 0} sold • {summary.totalEggs} harvested
+                      {summary.totalEggsSold || 0} {t('dashboard.sold')} • {summary.totalEggs} {t('dashboard.harvested')}
                     </small>
                   </div>
                 </div>
@@ -116,11 +132,11 @@ const Dashboard = () => {
                 <div className="card stat-card stat-feed shadow-sm border-0 h-100">
                   <div className="card-body">
                     <div className="d-flex align-items-center justify-content-between mb-2">
-                      <span className="stat-label text-muted fw-bold">FEED STOCK</span>
+                      <span className="stat-label text-muted fw-bold text-uppercase">{t('dashboard.feedStock')}</span>
                       <span className="stat-icon">🌾</span>
                     </div>
-                    <h2 className="stat-number fw-bold text-dark">{summary.feedStock.toLocaleString()} <small className="fs-6">Kg</small></h2>
-                    <small className="text-info fw-semibold">Current feed balance</small>
+                    <h2 className="stat-number fw-bold text-dark">{summary.feedStock.toLocaleString()} <small className="fs-6">{t('common.kg')}</small></h2>
+                    <small className="text-info fw-semibold">{t('dashboard.currentFeedBalance')}</small>
                   </div>
                 </div>
               </div>
@@ -130,11 +146,11 @@ const Dashboard = () => {
                 <div className="card stat-card stat-employees shadow-sm border-0 h-100">
                   <div className="card-body">
                     <div className="d-flex align-items-center justify-content-between mb-2">
-                      <span className="stat-label text-muted fw-bold">EMPLOYEES</span>
+                      <span className="stat-label text-muted fw-bold text-uppercase">{t('dashboard.employees')}</span>
                       <span className="stat-icon">👨‍🌾</span>
                     </div>
                     <h2 className="stat-number fw-bold text-dark">{summary.totalEmployees}</h2>
-                    <small className="text-secondary fw-semibold">Active staff on duty</small>
+                    <small className="text-secondary fw-semibold">{t('dashboard.activeDuty')}</small>
                   </div>
                 </div>
               </div>
@@ -144,11 +160,11 @@ const Dashboard = () => {
                 <div className="card stat-card stat-sales shadow-sm border-0 h-100">
                   <div className="card-body">
                     <div className="d-flex align-items-center justify-content-between mb-2">
-                      <span className="stat-label text-muted fw-bold">TOTAL SALES</span>
+                      <span className="stat-label text-muted fw-bold text-uppercase">{t('dashboard.totalSales')}</span>
                       <span className="stat-icon">💰</span>
                     </div>
                     <h2 className="stat-number fw-bold text-success">₹{summary.totalSales.toLocaleString()}</h2>
-                    <small className="text-success fw-semibold">Total gross revenue</small>
+                    <small className="text-success fw-semibold">{t('dashboard.grossRevenue')}</small>
                   </div>
                 </div>
               </div>
@@ -158,11 +174,11 @@ const Dashboard = () => {
                 <div className="card stat-card stat-expenses shadow-sm border-0 h-100">
                   <div className="card-body">
                     <div className="d-flex align-items-center justify-content-between mb-2">
-                      <span className="stat-label text-muted fw-bold">TOTAL EXPENSES</span>
+                      <span className="stat-label text-muted fw-bold text-uppercase">{t('dashboard.totalExpenses')}</span>
                       <span className="stat-icon">💸</span>
                     </div>
                     <h2 className="stat-number fw-bold text-danger">₹{summary.totalExpenses.toLocaleString()}</h2>
-                    <small className="text-danger fw-semibold">Operational expenditure</small>
+                    <small className="text-danger fw-semibold">{t('dashboard.operational')}</small>
                   </div>
                 </div>
               </div>
@@ -172,14 +188,14 @@ const Dashboard = () => {
                 <div className={`card stat-card stat-profit shadow-sm border-0 h-100 ${summary.profit >= 0 ? 'bg-profit-positive' : 'bg-profit-negative'}`}>
                   <div className="card-body">
                     <div className="d-flex align-items-center justify-content-between mb-2">
-                      <span className="stat-label fw-bold text-uppercase">NET PROFIT / LOSS</span>
+                      <span className="stat-label fw-bold text-uppercase">{t('dashboard.netProfit')}</span>
                       <span className="stat-icon">📈</span>
                     </div>
                     <h2 className={`stat-number fw-extrabold ${summary.profit >= 0 ? 'text-success' : 'text-danger'}`}>
                       ₹{summary.profit.toLocaleString()}
                     </h2>
                     <small className="fw-semibold text-dark">
-                      {summary.profit >= 0 ? '✅ Profitable Operation' : '⚠️ Net Loss Detected'}
+                      {summary.profit >= 0 ? `✅ ${t('dashboard.profitable')}` : `⚠️ ${t('dashboard.netLoss')}`}
                     </small>
                   </div>
                 </div>
@@ -192,7 +208,7 @@ const Dashboard = () => {
               <div className="col-12 col-lg-7">
                 <div className="card chart-card shadow-sm border-0 rounded-4 p-4 h-100">
                   <h5 className="card-title fw-bold text-success mb-4">
-                    💰 Financial Comparison (Sales vs Expenses vs Profit)
+                    💰 {t('dashboard.financialComparison')}
                   </h5>
                   <div style={{ width: '100%', height: 320 }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -216,11 +232,11 @@ const Dashboard = () => {
               <div className="col-12 col-lg-5">
                 <div className="card chart-card shadow-sm border-0 rounded-4 p-4 h-100">
                   <h5 className="card-title fw-bold text-success mb-4">
-                    🍰 Expense Breakdown by Category
+                    🍰 {t('dashboard.expenseBreakdown')}
                   </h5>
                   {expenseCategoryData.length === 0 ? (
                     <div className="d-flex align-items-center justify-content-center h-75 text-muted">
-                      No expense categories logged yet
+                      {t('dashboard.noExpenseCategories')}
                     </div>
                   ) : (
                     <div style={{ width: '100%', height: 320 }}>

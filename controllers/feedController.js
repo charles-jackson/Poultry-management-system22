@@ -29,7 +29,7 @@ const createFeed = async (req, res) => {
         }`,
         amount: totalCost,
         date: date || new Date(),
-        remarks: `Auto-recorded from Feed Inventory ($${unitPrice}/${unit || 'Kg'})`,
+        remarks: `Auto-recorded from Feed Inventory (₹${unitPrice}/${unit || 'Kg'})`,
       });
       linkedExpenseId = expense._id;
     }
@@ -80,7 +80,7 @@ const updateFeed = async (req, res) => {
           }`,
           amount: feed.totalCost,
           date: feed.date,
-          remarks: `Auto-recorded from Feed Inventory ($${feed.price}/${feed.unit || 'Kg'})`,
+          remarks: `Auto-recorded from Feed Inventory (₹${feed.price}/${feed.unit || 'Kg'})`,
         });
       } else {
         const expense = await Expense.create({
@@ -90,7 +90,7 @@ const updateFeed = async (req, res) => {
           }`,
           amount: feed.totalCost,
           date: feed.date,
-          remarks: `Auto-recorded from Feed Inventory ($${feed.price}/${feed.unit || 'Kg'})`,
+          remarks: `Auto-recorded from Feed Inventory (₹${feed.price}/${feed.unit || 'Kg'})`,
         });
         feed.expenseId = expense._id;
       }

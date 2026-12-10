@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import API from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import './Home.css';
 
 const Home = () => {
   const { user } = useContext(AuthContext);
+  const { t, i18n } = useTranslation();
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -39,6 +41,22 @@ const Home = () => {
 
   const activities = dashboardData?.recentActivities || [];
 
+  const translateActivityType = (type) => {
+    const map = {
+      Chicken: t('nav.chickens'),
+      'Egg Production': t('nav.eggs'),
+      Sale: t('nav.sales'),
+      Expense: t('nav.expenses'),
+      Vaccination: t('nav.vaccination'),
+    };
+    return map[type] || type;
+  };
+
+  const formatActivityStatus = (status) => {
+    if (!status) return '';
+    return String(status).replace(/\$(\d)/g, '₹$1');
+  };
+
   return (
     <div className="home-container pb-5">
       {/* Hero Banner Section */}
@@ -46,34 +64,32 @@ const Home = () => {
         <div className="container">
           <div className="mb-2">
             <span className="badge bg-light text-dark fw-bold px-3 py-2 rounded-pill fs-7">
-              {isAdmin ? '👑 Administrator Portal' : '👨‍🌾 Staff Operations Portal'}
+              {isAdmin ? `👑 ${t('home.adminPortal')}` : `👨‍🌾 ${t('home.staffPortal')}`}
             </span>
           </div>
           <h1 className="hero-title fw-bold mb-3">
-            🐔 Welcome to Smart Poultry Farm Management
+            🐔 {t('home.title')}
           </h1>
           <p className="hero-subtitle lead mb-4 mx-auto" style={{ maxWidth: '750px' }}>
-            {isAdmin
-              ? 'Oversee farm business metrics, comprehensive financial analytics, and employee management.'
-              : 'Record flock health, monitor feed inventory, manage vaccinations, log egg yields, and track sales.'}
+            {isAdmin ? t('home.adminSubtitle') : t('home.staffSubtitle')}
           </p>
           <div className="d-flex justify-content-center gap-3 flex-wrap">
             {isAdmin ? (
               <>
                 <Link to="/dashboard" className="btn btn-warning btn-lg fw-bold px-4 hero-btn">
-                  📊 View Analytics Dashboard
+                  📊 {t('home.viewDashboard')}
                 </Link>
                 <Link to="/employees" className="btn btn-outline-light btn-lg fw-bold px-4 hero-btn">
-                  👨‍🌾 Manage Employees
+                  👨‍🌾 {t('home.manageEmployees')}
                 </Link>
               </>
             ) : (
               <>
                 <Link to="/chickens" className="btn btn-warning btn-lg fw-bold px-4 hero-btn">
-                  🐔 Manage Chickens
+                  🐔 {t('home.manageChickens')}
                 </Link>
                 <Link to="/feed" className="btn btn-outline-light btn-lg fw-bold px-4 hero-btn">
-                  🌾 Manage Feed
+                  🌾 {t('home.manageFeed')}
                 </Link>
               </>
             )}
@@ -86,9 +102,9 @@ const Home = () => {
         <section className="overview-section mb-5">
           <div className="section-header mb-4">
             <h2 className="section-title text-success fw-bold">
-              <span className="me-2">📊</span> Farm Overview
+              <span className="me-2">📊</span> {t('home.farmOverview')}
             </h2>
-            <p className="text-muted">Real-time inventory and operations summary</p>
+            <p className="text-muted">{t('home.realtime')}</p>
           </div>
 
           <div className="row g-4">
@@ -97,9 +113,9 @@ const Home = () => {
               <div className="card overview-card card-chickens h-100 shadow-sm border-0">
                 <div className="card-body d-flex align-items-center justify-content-between p-4">
                   <div>
-                    <span className="card-subtitle text-muted fw-semibold display-block">Flock Count</span>
+                    <span className="card-subtitle text-muted fw-semibold display-block">{t('home.flockCount')}</span>
                     <h3 className="card-value fw-extrabold mt-1 mb-0">{summary.totalChickens.toLocaleString()}</h3>
-                    <small className="text-success fw-semibold">🐔 Total Chickens</small>
+                    <small className="text-success fw-semibold">🐔 {t('home.totalChickens')}</small>
                   </div>
                   <div className="icon-wrapper icon-chickens">🐔</div>
                 </div>
@@ -111,11 +127,11 @@ const Home = () => {
               <div className="card overview-card card-eggs h-100 shadow-sm border-0">
                 <div className="card-body d-flex align-items-center justify-content-between p-4">
                   <div>
-                    <span className="card-subtitle text-muted fw-semibold display-block">Egg Balance</span>
+                    <span className="card-subtitle text-muted fw-semibold display-block">{t('home.eggBalance')}</span>
                     <h3 className="card-value fw-extrabold mt-1 mb-0 text-success">
                       {(summary.eggBalance !== undefined ? summary.eggBalance : Math.max(0, (summary.goodEggsCount || summary.totalEggs) - (summary.totalEggsSold || 0))).toLocaleString()}
                     </h3>
-                    <small className="text-muted fw-semibold">🥚 Available in farm ({summary.totalEggs} produced)</small>
+                    <small className="text-muted fw-semibold">🥚 {t('home.availableInFarm')} ({summary.totalEggs} {t('home.produced')})</small>
                   </div>
                   <div className="icon-wrapper icon-eggs">🥚</div>
                 </div>
@@ -127,9 +143,9 @@ const Home = () => {
               <div className="card overview-card card-feed h-100 shadow-sm border-0">
                 <div className="card-body d-flex align-items-center justify-content-between p-4">
                   <div>
-                    <span className="card-subtitle text-muted fw-semibold display-block">Inventory</span>
-                    <h3 className="card-value fw-extrabold mt-1 mb-0">{summary.feedStock.toLocaleString()} Kg</h3>
-                    <small className="text-success fw-semibold">🌾 Feed Stock</small>
+                    <span className="card-subtitle text-muted fw-semibold display-block">{t('home.inventory')}</span>
+                    <h3 className="card-value fw-extrabold mt-1 mb-0">{summary.feedStock.toLocaleString()} {t('common.kg')}</h3>
+                    <small className="text-success fw-semibold">🌾 {t('home.feedStock')}</small>
                   </div>
                   <div className="icon-wrapper icon-feed">🌾</div>
                 </div>
@@ -142,9 +158,9 @@ const Home = () => {
                 <div className="card overview-card card-employees h-100 shadow-sm border-0">
                   <div className="card-body d-flex align-items-center justify-content-between p-4">
                     <div>
-                      <span className="card-subtitle text-muted fw-semibold display-block">Active Staff</span>
+                      <span className="card-subtitle text-muted fw-semibold display-block">{t('home.activeStaff')}</span>
                       <h3 className="card-value fw-extrabold mt-1 mb-0">{summary.totalEmployees}</h3>
-                      <small className="text-info fw-semibold">👨‍🌾 Employees</small>
+                      <small className="text-info fw-semibold">👨‍🌾 {t('nav.employees')}</small>
                     </div>
                     <div className="icon-wrapper icon-employees">👨‍🌾</div>
                   </div>
@@ -157,9 +173,9 @@ const Home = () => {
               <div className="card overview-card card-sales h-100 shadow-sm border-0">
                 <div className="card-body d-flex align-items-center justify-content-between p-4">
                   <div>
-                    <span className="card-subtitle text-muted fw-semibold display-block">Revenue</span>
+                    <span className="card-subtitle text-muted fw-semibold display-block">{t('home.revenue')}</span>
                     <h3 className="card-value fw-extrabold mt-1 mb-0">₹{summary.totalSales.toLocaleString()}</h3>
-                    <small className="text-success fw-semibold">💰 Total Sales</small>
+                    <small className="text-success fw-semibold">💰 {t('home.totalSales')}</small>
                   </div>
                   <div className="icon-wrapper icon-sales">💰</div>
                 </div>
@@ -171,9 +187,9 @@ const Home = () => {
               <div className="card overview-card card-expenses h-100 shadow-sm border-0">
                 <div className="card-body d-flex align-items-center justify-content-between p-4">
                   <div>
-                    <span className="card-subtitle text-muted fw-semibold display-block">Operational Costs</span>
+                    <span className="card-subtitle text-muted fw-semibold display-block">{t('home.operationalCosts')}</span>
                     <h3 className="card-value fw-extrabold mt-1 mb-0">₹{summary.totalExpenses.toLocaleString()}</h3>
-                    <small className="text-danger fw-semibold">💸 Total Expenses</small>
+                    <small className="text-danger fw-semibold">💸 {t('home.totalExpenses')}</small>
                   </div>
                   <div className="icon-wrapper icon-expenses">💸</div>
                 </div>
@@ -187,130 +203,102 @@ const Home = () => {
           <div className="section-header mb-4">
             <h2 className="section-title text-success fw-bold">
               <span className="me-2">⚡</span>{' '}
-              {isAdmin ? 'Admin Modules' : 'Staff Operations Modules'}
+              {isAdmin ? t('home.adminModules') : t('home.staffModules')}
             </h2>
             <p className="text-muted">
-              {isAdmin
-                ? 'Authorized access for Farm Administrators'
-                : 'Authorized access for Farm Staff'}
+              {isAdmin ? t('home.adminAccess') : t('home.staffAccess')}
             </p>
           </div>
 
           <div className="row g-4">
-            {/* ADMIN ONLY MODULES */}
             {isAdmin ? (
               <>
-                {/* Analytics Dashboard */}
                 <div className="col-12 col-md-6">
                   <div className="card module-card text-center p-4 shadow-sm h-100">
                     <div className="module-icon mb-3">📊</div>
-                    <h4 className="fw-bold mb-2">Analytics & Financial Dashboard</h4>
-                    <p className="text-muted mb-4 fs-7">
-                      Comprehensive farm overview, monthly revenue vs expenses charts, egg yield trends, and profit margins.
-                    </p>
+                    <h4 className="fw-bold mb-2">{t('home.analyticsTitle')}</h4>
+                    <p className="text-muted mb-4 fs-7">{t('home.analyticsDesc')}</p>
                     <Link to="/dashboard" className="btn btn-success fw-bold mt-auto w-100 py-2">
-                      Open Analytics Dashboard
+                      {t('home.openAnalytics')}
                     </Link>
                   </div>
                 </div>
 
-                {/* Employee Management */}
                 <div className="col-12 col-md-6">
                   <div className="card module-card text-center p-4 shadow-sm h-100">
                     <div className="module-icon mb-3">👨‍🌾</div>
-                    <h4 className="fw-bold mb-2">Employee Management</h4>
-                    <p className="text-muted mb-4 fs-7">
-                      Add, update, and manage employee records, job designations, monthly salaries, and work contact details.
-                    </p>
+                    <h4 className="fw-bold mb-2">{t('home.employeeTitle')}</h4>
+                    <p className="text-muted mb-4 fs-7">{t('home.employeeDesc')}</p>
                     <Link to="/employees" className="btn btn-outline-success fw-bold mt-auto w-100 py-2">
-                      Open Employee Module
+                      {t('home.openEmployee')}
                     </Link>
                   </div>
                 </div>
               </>
             ) : (
-              /* USER / STAFF ONLY MODULES */
               <>
-                {/* Chicken Management */}
                 <div className="col-12 col-md-6 col-lg-4">
                   <div className="card module-card text-center p-4 shadow-sm h-100">
                     <div className="module-icon mb-3">🐔</div>
-                    <h4 className="fw-bold mb-2">Chicken Management</h4>
-                    <p className="text-muted mb-4 fs-7">
-                      Track chicken breeds, quantities, ages, health status, and flock purchases.
-                    </p>
+                    <h4 className="fw-bold mb-2">{t('home.chickenTitle')}</h4>
+                    <p className="text-muted mb-4 fs-7">{t('home.chickenDesc')}</p>
                     <Link to="/chickens" className="btn btn-outline-success fw-bold mt-auto w-100">
-                      Open Chicken Module
+                      {t('home.openChicken')}
                     </Link>
                   </div>
                 </div>
 
-                {/* Feed Management */}
                 <div className="col-12 col-md-6 col-lg-4">
                   <div className="card module-card text-center p-4 shadow-sm h-100">
                     <div className="module-icon mb-3">🌾</div>
-                    <h4 className="fw-bold mb-2">Feed Management</h4>
-                    <p className="text-muted mb-4 fs-7">
-                      Manage feed stock levels, types (Starter, Layer, Broiler), and supplier costs.
-                    </p>
+                    <h4 className="fw-bold mb-2">{t('home.feedTitle')}</h4>
+                    <p className="text-muted mb-4 fs-7">{t('home.feedDesc')}</p>
                     <Link to="/feed" className="btn btn-outline-success fw-bold mt-auto w-100">
-                      Open Feed Module
+                      {t('home.openFeed')}
                     </Link>
                   </div>
                 </div>
 
-                {/* Vaccination Management */}
                 <div className="col-12 col-md-6 col-lg-4">
                   <div className="card module-card text-center p-4 shadow-sm h-100">
                     <div className="module-icon mb-3">💉</div>
-                    <h4 className="fw-bold mb-2">Vaccination Schedule</h4>
-                    <p className="text-muted mb-4 fs-7">
-                      Record vaccination dates, vaccine names, upcoming booster doses, and remarks.
-                    </p>
+                    <h4 className="fw-bold mb-2">{t('home.vaccinationTitle')}</h4>
+                    <p className="text-muted mb-4 fs-7">{t('home.vaccinationDesc')}</p>
                     <Link to="/vaccination" className="btn btn-outline-success fw-bold mt-auto w-100">
-                      Open Vaccination Module
+                      {t('home.openVaccination')}
                     </Link>
                   </div>
                 </div>
 
-                {/* Egg Management */}
                 <div className="col-12 col-md-6 col-lg-4">
                   <div className="card module-card text-center p-4 shadow-sm h-100">
                     <div className="module-icon mb-3">🥚</div>
-                    <h4 className="fw-bold mb-2">Egg Management</h4>
-                    <p className="text-muted mb-4 fs-7">
-                      Log daily egg production, track broken vs good eggs, and compute total revenues.
-                    </p>
+                    <h4 className="fw-bold mb-2">{t('home.eggTitle')}</h4>
+                    <p className="text-muted mb-4 fs-7">{t('home.eggDesc')}</p>
                     <Link to="/eggs" className="btn btn-outline-success fw-bold mt-auto w-100">
-                      Open Egg Module
+                      {t('home.openEgg')}
                     </Link>
                   </div>
                 </div>
 
-                {/* Sales Management */}
                 <div className="col-12 col-md-6 col-lg-4">
                   <div className="card module-card text-center p-4 shadow-sm h-100">
                     <div className="module-icon mb-3">💰</div>
-                    <h4 className="fw-bold mb-2">Sales Management</h4>
-                    <p className="text-muted mb-4 fs-7">
-                      Record chicken and egg sales, customer names, payment methods, and invoices.
-                    </p>
+                    <h4 className="fw-bold mb-2">{t('home.salesTitle')}</h4>
+                    <p className="text-muted mb-4 fs-7">{t('home.salesDesc')}</p>
                     <Link to="/sales" className="btn btn-outline-success fw-bold mt-auto w-100">
-                      Open Sales Module
+                      {t('home.openSales')}
                     </Link>
                   </div>
                 </div>
 
-                {/* Expense Management */}
                 <div className="col-12 col-md-6 col-lg-4">
                   <div className="card module-card text-center p-4 shadow-sm h-100">
                     <div className="module-icon mb-3">💸</div>
-                    <h4 className="fw-bold mb-2">Expense Management</h4>
-                    <p className="text-muted mb-4 fs-7">
-                      Track utility bills, medical supplies, maintenance, and farm operational expenditures.
-                    </p>
+                    <h4 className="fw-bold mb-2">{t('home.expenseTitle')}</h4>
+                    <p className="text-muted mb-4 fs-7">{t('home.expenseDesc')}</p>
                     <Link to="/expenses" className="btn btn-outline-danger fw-bold mt-auto w-100">
-                      Open Expense Module
+                      {t('home.openExpense')}
                     </Link>
                   </div>
                 </div>
@@ -324,9 +312,9 @@ const Home = () => {
           <div className="card shadow-sm border-0 rounded-4 overflow-hidden">
             <div className="card-header bg-success text-white p-3 d-flex align-items-center justify-content-between">
               <h5 className="mb-0 fw-bold">
-                <span className="me-2">📋</span> Recent Farm Activities
+                <span className="me-2">📋</span> {t('home.recentActivities')}
               </h5>
-              <span className="badge bg-light text-success fw-bold">Live Stream</span>
+              <span className="badge bg-light text-success fw-bold">{t('home.liveStream')}</span>
             </div>
 
             <div className="card-body p-0">
@@ -336,18 +324,18 @@ const Home = () => {
                 </div>
               ) : activities.length === 0 ? (
                 <div className="text-center py-5 text-muted">
-                  <p className="fs-5 mb-1">No activities logged yet.</p>
-                  <small>Start adding records in Chickens, Feed, Eggs, Sales or Expenses to see them here.</small>
+                  <p className="fs-5 mb-1">{t('home.noActivities')}</p>
+                  <small>{t('home.noActivitiesHint')}</small>
                 </div>
               ) : (
                 <div className="table-responsive">
                   <table className="table table-hover align-middle mb-0 activity-table">
                     <thead className="table-light">
                       <tr>
-                        <th>Category</th>
-                        <th>Details</th>
-                        <th>Date</th>
-                        <th>Status / Metric</th>
+                        <th>{t('home.category')}</th>
+                        <th>{t('home.details')}</th>
+                        <th>{t('common.date')}</th>
+                        <th>{t('home.statusMetric')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -355,19 +343,19 @@ const Home = () => {
                         <tr key={idx}>
                           <td>
                             <span className={`badge ${act.badgeClass} px-3 py-2 fs-7`}>
-                              {act.type}
+                              {translateActivityType(act.type)}
                             </span>
                           </td>
                           <td className="fw-semibold text-dark">{act.title}</td>
                           <td className="text-muted fs-7">
-                            {new Date(act.date).toLocaleDateString(undefined, {
+                            {new Date(act.date).toLocaleDateString(i18n.language, {
                               year: 'numeric',
                               month: 'short',
                               day: 'numeric',
                             })}
                           </td>
                           <td>
-                            <span className="fw-bold text-success">{act.status}</span>
+                            <span className="fw-bold text-success">{formatActivityStatus(act.status)}</span>
                           </td>
                         </tr>
                       ))}

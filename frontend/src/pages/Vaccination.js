@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import API from '../services/api';
 import './Vaccination.css';
 
 const Vaccination = () => {
+  const { t, i18n } = useTranslation();
   const [vaccinations, setVaccinations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -91,17 +93,17 @@ const Vaccination = () => {
       setShowModal(false);
       fetchVaccinations();
     } catch (err) {
-      alert(err.response?.data?.message || 'Operation failed');
+      alert(err.response?.data?.message || t('common.opFailed'));
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this vaccination record? Any linked expense entry will also be deleted.')) {
+    if (window.confirm(t('vaccination.deleteConfirm'))) {
       try {
         await API.delete(`/vaccinations/${id}`);
         fetchVaccinations();
       } catch (err) {
-        alert(err.response?.data?.message || 'Delete failed');
+        alert(err.response?.data?.message || t('common.deleteFailed'));
       }
     }
   };
@@ -122,11 +124,11 @@ const Vaccination = () => {
         {/* Header */}
         <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
           <div>
-            <h1 className="fw-bold text-success mb-1">💉 Vaccination Schedule & Records</h1>
-            <p className="text-muted mb-0">Track flock immunization, vaccine doses, booster dates, and automatic expense synchronization</p>
+            <h1 className="fw-bold text-success mb-1">💉 {t('vaccination.title')}</h1>
+            <p className="text-muted mb-0">{t('vaccination.subtitle')}</p>
           </div>
           <button className="btn btn-success-glow fw-bold px-4 py-2" onClick={openAddModal}>
-            ➕ Log Vaccination
+            ➕ {t('vaccination.add')}
           </button>
         </div>
 
@@ -136,7 +138,7 @@ const Vaccination = () => {
             <div className="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Total Recorded Doses</div>
+                  <div className="text-muted fw-semibold fs-7">{t('vaccination.totalDoses')}</div>
                   <h3 className="fw-extrabold text-success mb-0">{totalDosesGiven.toLocaleString()}</h3>
                 </div>
                 <div className="fs-1">💉</div>
@@ -147,7 +149,7 @@ const Vaccination = () => {
             <div className="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Vaccination Expenses</div>
+                  <div className="text-muted fw-semibold fs-7">{t('vaccination.vaccinationExpenses')}</div>
                   <h3 className="fw-extrabold text-danger mb-0">₹{totalVaccinationCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</h3>
                 </div>
                 <div className="fs-1">💸</div>
@@ -158,7 +160,7 @@ const Vaccination = () => {
             <div className="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Active Protocols</div>
+                  <div className="text-muted fw-semibold fs-7">{t('vaccination.activeProtocols')}</div>
                   <h3 className="fw-extrabold text-primary mb-0">{vaccinations.length}</h3>
                 </div>
                 <div className="fs-1">📋</div>
@@ -174,13 +176,13 @@ const Vaccination = () => {
               <input
                 type="text"
                 className="form-control rounded-3 border-success-subtle"
-                placeholder="🔍 Search chicken breed, vaccine name, or notes..."
+                placeholder={`🔍 ${t('vaccination.searchPlaceholder')}`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <div className="col-12 col-md-6 text-md-end text-muted fw-semibold">
-              Vaccination Records: {filteredVaccinations.length}
+              {t('vaccination.totalRecords')}: {filteredVaccinations.length}
             </div>
           </div>
         </div>
@@ -191,12 +193,12 @@ const Vaccination = () => {
             {loading ? (
               <div className="text-center py-5">
                 <div className="spinner-border text-success" role="status"></div>
-                <p className="mt-2 text-muted">Loading vaccination logs...</p>
+                <p className="mt-2 text-muted">{t('vaccination.loading')}</p>
               </div>
             ) : filteredVaccinations.length === 0 ? (
               <div className="text-center py-5 text-muted">
-                <h5>No vaccination records found.</h5>
-                <p className="mb-0">Click "Log Vaccination" to record a new immunization dose.</p>
+                <h5>{t('vaccination.noRecords')}</h5>
+                <p className="mb-0">{t('vaccination.noRecordsHint')}</p>
               </div>
             ) : (
               <div className="table-responsive">
@@ -204,14 +206,14 @@ const Vaccination = () => {
                   <thead className="table-success">
                     <tr>
                       <th>#</th>
-                      <th>Chicken / Breed</th>
-                      <th>Vaccine Name</th>
-                      <th>Dose Quantity</th>
-                      <th>Cost & Expense</th>
-                      <th>Vaccination Date</th>
-                      <th>Next Booster Date</th>
-                      <th>Remarks</th>
-                      <th>Actions</th>
+                      <th>{t('vaccination.breedCol')}</th>
+                      <th>{t('vaccination.vaccineName')}</th>
+                      <th>{t('vaccination.doseQty')}</th>
+                      <th>{t('vaccination.costExpense')}</th>
+                      <th>{t('vaccination.vaccinationDate')}</th>
+                      <th>{t('vaccination.nextBooster')}</th>
+                      <th>{t('common.remarks')}</th>
+                      <th>{t('common.actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -224,15 +226,15 @@ const Vaccination = () => {
                             💉 {v.vaccineName}
                           </span>
                         </td>
-                        <td className="fw-bold">{v.quantity} doses</td>
+                        <td className="fw-bold">{v.quantity} {t('common.dosesUnit')}</td>
                         <td>
                           {Number(v.cost) > 0 ? (
                             <>
                               <div className="fw-bold text-danger">
                                 ₹{Number(v.cost).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                               </div>
-                              <small className="text-danger fw-semibold" title="Synced to Expense Management">
-                                💸 Synced Expense
+                              <small className="text-danger fw-semibold" title={t('vaccination.syncedExpense')}>
+                                💸 {t('vaccination.syncedExpense')}
                               </small>
                             </>
                           ) : (
@@ -240,11 +242,11 @@ const Vaccination = () => {
                           )}
                         </td>
                         <td className="text-muted">
-                          {new Date(v.vaccinationDate).toLocaleDateString()}
+                          {new Date(v.vaccinationDate).toLocaleDateString(i18n.language)}
                         </td>
                         <td>
                           <span className="badge bg-primary px-3 py-2">
-                            {new Date(v.nextVaccinationDate).toLocaleDateString()}
+                            {new Date(v.nextVaccinationDate).toLocaleDateString(i18n.language)}
                           </span>
                         </td>
                         <td className="text-muted">{v.remarks || '—'}</td>
@@ -254,13 +256,13 @@ const Vaccination = () => {
                               className="btn btn-sm btn-outline-primary fw-bold hover-lift"
                               onClick={() => openEditModal(v)}
                             >
-                              ✏️ Edit
+                              ✏️ {t('common.edit')}
                             </button>
                             <button
                               className="btn btn-sm btn-outline-danger fw-bold hover-lift"
                               onClick={() => handleDelete(v._id)}
                             >
-                              🗑️ Delete
+                              🗑️ {t('common.delete')}
                             </button>
                           </div>
                         </td>
@@ -281,7 +283,7 @@ const Vaccination = () => {
             <div className="modal-content rounded-4 border-0 shadow">
               <div className="modal-header bg-success text-white">
                 <h5 className="modal-title fw-bold">
-                  {isEditing ? '✏️ Edit Vaccination Record' : '💉 Log Vaccination Entry'}
+                  {isEditing ? `✏️ ${t('vaccination.editTitle')}` : `💉 ${t('vaccination.addTitle')}`}
                 </h5>
                 <button
                   type="button"
@@ -295,18 +297,19 @@ const Vaccination = () => {
                   <div className="alert alert-warning border-warning d-flex align-items-center gap-2 mb-3 py-2">
                     <span className="fs-4">💡</span>
                     <div style={{ fontSize: '0.88rem' }}>
-                      <strong>Expense Integration Active:</strong> Any vaccination/medicine cost entered here will automatically be recorded under <strong>Expense Management</strong> as <em>"Vaccination & Medicine"</em>.
+                      <strong>{t('vaccination.expenseBannerTitle')}</strong>{' '}
+                      {t('vaccination.expenseBannerText')}
                     </div>
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Chicken / Breed</label>
+                    <label className="form-label fw-bold">{t('vaccination.breedCol')}</label>
                     <input
                       type="text"
                       className="form-control"
                       name="breed"
                       required
-                      placeholder="e.g. Rhode Island Red - Batch A, Broilers"
+                      placeholder={t('vaccination.breedPlaceholder')}
                       value={formData.breed}
                       onChange={handleInputChange}
                     />
@@ -314,32 +317,32 @@ const Vaccination = () => {
 
                   <div className="row g-3 mb-3">
                     <div className="col-12 col-md-6">
-                      <label className="form-label fw-bold">Vaccine Name</label>
+                      <label className="form-label fw-bold">{t('vaccination.vaccineName')}</label>
                       <input
                         type="text"
                         className="form-control"
                         name="vaccineName"
                         required
-                        placeholder="e.g. Newcastle (LaSota), Gumboro, Marek's"
+                        placeholder={t('vaccination.vaccinePlaceholder')}
                         value={formData.vaccineName}
                         onChange={handleInputChange}
                       />
                     </div>
                     <div className="col-12 col-md-3">
-                      <label className="form-label fw-bold">Dose Quantity</label>
+                      <label className="form-label fw-bold">{t('vaccination.doseQty')}</label>
                       <input
                         type="number"
                         className="form-control"
                         name="quantity"
                         required
                         min="1"
-                        placeholder="e.g. 500"
+                        placeholder="500"
                         value={formData.quantity}
                         onChange={handleInputChange}
                       />
                     </div>
                     <div className="col-12 col-md-3">
-                      <label className="form-label fw-bold">Vaccine Cost (₹)</label>
+                      <label className="form-label fw-bold">{t('vaccination.cost')}</label>
                       <input
                         type="number"
                         className="form-control"
@@ -350,13 +353,13 @@ const Vaccination = () => {
                         value={formData.cost}
                         onChange={handleInputChange}
                       />
-                      <small className="text-muted" style={{ fontSize: '0.72rem' }}>Leave 0 if no cost</small>
+                      <small className="text-muted" style={{ fontSize: '0.72rem' }}>{t('vaccination.zeroCostHint')}</small>
                     </div>
                   </div>
 
                   <div className="row g-3 mb-3">
                     <div className="col-12 col-md-6">
-                      <label className="form-label fw-bold">Vaccination Date</label>
+                      <label className="form-label fw-bold">{t('vaccination.vaccinationDate')}</label>
                       <input
                         type="date"
                         className="form-control"
@@ -367,7 +370,7 @@ const Vaccination = () => {
                       />
                     </div>
                     <div className="col-12 col-md-6">
-                      <label className="form-label fw-bold">Next Booster Date</label>
+                      <label className="form-label fw-bold">{t('vaccination.nextBooster')}</label>
                       <input
                         type="date"
                         className="form-control"
@@ -380,12 +383,12 @@ const Vaccination = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-bold">Remarks / Notes</label>
+                    <label className="form-label fw-bold">{t('vaccination.remarksLabel')}</label>
                     <textarea
                       className="form-control"
                       name="remarks"
                       rows="3"
-                      placeholder="e.g. Administered via drinking water, supplier details, batch observations..."
+                      placeholder={t('vaccination.remarksPlaceholder')}
                       value={formData.remarks}
                       onChange={handleInputChange}
                     ></textarea>
@@ -398,10 +401,10 @@ const Vaccination = () => {
                     className="btn btn-secondary fw-bold"
                     onClick={() => setShowModal(false)}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                   <button type="submit" className="btn btn-success fw-bold px-4">
-                    {isEditing ? 'Save Changes' : 'Save & Record Expense'}
+                    {isEditing ? t('common.save') : t('vaccination.saveRecordExpense')}
                   </button>
                 </div>
               </form>

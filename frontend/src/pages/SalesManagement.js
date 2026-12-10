@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import API from '../services/api';
 import './SalesManagement.css';
 
 const SalesManagement = () => {
+  const { t, i18n } = useTranslation();
   const [sales, setSales] = useState([]);
   const [chickens, setChickens] = useState([]);
   const [eggs, setEggs] = useState([]);
@@ -53,7 +55,6 @@ const SalesManagement = () => {
     setFormData((prev) => {
       const updated = { ...prev, [name]: value };
 
-      // Auto-set product name and price if specific flock is chosen
       if (name === 'chickenId') {
         if (value) {
           const selectedFlock = chickens.find((c) => c._id === value);
@@ -68,7 +69,6 @@ const SalesManagement = () => {
         }
       }
 
-      // Auto-set product name and price if specific egg batch is chosen
       if (name === 'eggId') {
         if (value) {
           const selectedEgg = eggs.find((eg) => eg._id === value);
@@ -90,7 +90,6 @@ const SalesManagement = () => {
         } else if (value === 'Eggs') {
           updated.product = 'Fresh Farm Eggs';
           updated.chickenId = '';
-          // If default egg batch has price, suggest it
           const firstEggWithPrice = eggs.find((eg) => eg.pricePerEgg > 0);
           if (firstEggWithPrice && !prev.price) {
             updated.price = firstEggWithPrice.pricePerEgg;
@@ -172,7 +171,7 @@ const SalesManagement = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if ((isChickenType || isEggType) && qtyNum > currentAvailableStock && !isEditing) {
-      alert(`⚠️ Insufficient stock! Only ${currentAvailableStock} available.`);
+      alert(`⚠️ ${t('sales.insufficientStock', { avail: currentAvailableStock })}`);
       return;
     }
     try {
@@ -188,17 +187,17 @@ const SalesManagement = () => {
       setShowModal(false);
       fetchInitialData();
     } catch (err) {
-      alert(err.response?.data?.message || 'Operation failed');
+      alert(err.response?.data?.message || t('common.opFailed'));
     }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this sale entry? Any deducted chickens or eggs will be restored back to your farm inventory.')) {
+    if (window.confirm(t('sales.deleteConfirm'))) {
       try {
         await API.delete(`/sales/${id}`);
         fetchInitialData();
       } catch (err) {
-        alert(err.response?.data?.message || 'Delete failed');
+        alert(err.response?.data?.message || t('common.deleteFailed'));
       }
     }
   };
@@ -222,11 +221,11 @@ const SalesManagement = () => {
         {/* Title Header */}
         <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
           <div>
-            <h1 className="fw-bold text-success mb-1">💰 Farm Sales Management</h1>
-            <p className="text-muted mb-0">Record chicken & egg sales with automatic inventory stock reduction and balance tracking</p>
+            <h1 className="fw-bold text-success mb-1">💰 {t('sales.title')}</h1>
+            <p className="text-muted mb-0">{t('sales.subtitle')}</p>
           </div>
           <button className="btn btn-success-glow fw-bold px-4 py-2" onClick={openAddModal}>
-            ➕ Log New Sale
+            ➕ {t('sales.add')}
           </button>
         </div>
 
@@ -236,7 +235,7 @@ const SalesManagement = () => {
             <div className="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Total Sales Revenue</div>
+                  <div className="text-muted fw-semibold fs-7">{t('sales.totalRevenue')}</div>
                   <h3 className="fw-extrabold text-success mb-0">₹{totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</h3>
                 </div>
                 <div className="fs-1 text-success">💵</div>
@@ -247,9 +246,9 @@ const SalesManagement = () => {
             <div className="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Chickens Sold</div>
+                  <div className="text-muted fw-semibold fs-7">{t('sales.chickensSold')}</div>
                   <h3 className="fw-extrabold text-primary mb-0">{totalChickensSold.toLocaleString()}</h3>
-                  <small className="text-muted">{totalAvailableChickens} available in flock</small>
+                  <small className="text-muted">{totalAvailableChickens} {t('sales.availInFlock')}</small>
                 </div>
                 <div className="fs-1">🐔</div>
               </div>
@@ -259,9 +258,9 @@ const SalesManagement = () => {
             <div className="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-muted fw-semibold fs-7">Eggs Sold</div>
+                  <div className="text-muted fw-semibold fs-7">{t('sales.eggsSold')}</div>
                   <h3 className="fw-extrabold text-info mb-0">{totalEggsSold.toLocaleString()}</h3>
-                  <small className="text-success fw-bold">🥚 {totalAvailableEggs.toLocaleString()} Balance in farm</small>
+                  <small className="text-success fw-bold">🥚 {totalAvailableEggs.toLocaleString()} {t('sales.balanceInFarm')}</small>
                 </div>
                 <div className="fs-1">🍳</div>
               </div>
@@ -271,9 +270,9 @@ const SalesManagement = () => {
             <div className="card stat-card border-0 shadow-sm rounded-4 p-3 bg-success-subtle border border-success h-100">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
-                  <div className="text-success-emphasis fw-bold fs-7">Available Egg Balance</div>
-                  <h3 className="fw-extrabold text-success mb-0">{totalAvailableEggs.toLocaleString()} Eggs</h3>
-                  <small className="text-success fw-semibold">Ready for market sale</small>
+                  <div className="text-success-emphasis fw-bold fs-7">{t('sales.eggBalance')}</div>
+                  <h3 className="fw-extrabold text-success mb-0">{totalAvailableEggs.toLocaleString()} {t('common.eggsUnit')}</h3>
+                  <small className="text-success fw-semibold">{t('sales.readyForMarket')}</small>
                 </div>
                 <div className="fs-1">🥚</div>
               </div>
@@ -288,13 +287,13 @@ const SalesManagement = () => {
               <input
                 type="text"
                 className="form-control rounded-3 border-success-subtle"
-                placeholder="🔍 Search product or customer name..."
+                placeholder={`🔍 ${t('sales.searchPlaceholder')}`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <div className="col-12 col-md-6 text-md-end text-muted fw-semibold">
-              Total Sales Logs: {filteredSales.length}
+              {t('sales.totalLogs')}: {filteredSales.length}
             </div>
           </div>
         </div>
@@ -305,12 +304,12 @@ const SalesManagement = () => {
             {loading ? (
               <div className="text-center py-5">
                 <div className="spinner-border text-success" role="status"></div>
-                <p className="mt-2 text-muted">Loading sales logs...</p>
+                <p className="mt-2 text-muted">{t('sales.loading')}</p>
               </div>
             ) : filteredSales.length === 0 ? (
               <div className="text-center py-5 text-muted">
-                <h5>No sales transactions recorded yet.</h5>
-                <p className="mb-0">Click "Log New Sale" to record an invoice.</p>
+                <h5>{t('sales.noRecords')}</h5>
+                <p className="mb-0">{t('sales.noRecordsHint')}</p>
               </div>
             ) : (
               <div className="table-responsive">
@@ -318,15 +317,15 @@ const SalesManagement = () => {
                   <thead className="table-success">
                     <tr>
                       <th>#</th>
-                      <th>Product</th>
-                      <th>Customer Name</th>
-                      <th>Quantity</th>
-                      <th>Unit Price</th>
-                      <th>Total Amount</th>
-                      <th>Payment & Balance</th>
-                      <th>Sale Date</th>
-                      <th>Inventory Impact & Balance</th>
-                      <th>Actions</th>
+                      <th>{t('sales.product')}</th>
+                      <th>{t('sales.customer')}</th>
+                      <th>{t('common.quantity')}</th>
+                      <th>{t('sales.unitPrice')}</th>
+                      <th>{t('sales.totalAmount')}</th>
+                      <th>{t('sales.paymentBalance')}</th>
+                      <th>{t('sales.saleDate')}</th>
+                      <th>{t('sales.inventoryImpact')}</th>
+                      <th>{t('common.actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -355,30 +354,30 @@ const SalesManagement = () => {
                           <td>
                             {hasBalanceDue ? (
                               <span className="badge bg-warning-subtle text-dark border border-warning px-2 py-1">
-                                ⚠️ Due: ₹{Number(s.paymentBalance).toFixed(2)}
+                                ⚠️ {t('sales.dueLabel')}: ₹{Number(s.paymentBalance).toFixed(2)}
                               </span>
                             ) : (
                               <span className="badge bg-success-subtle text-success border border-success px-2 py-1">
-                                ✅ Paid in Full
+                                ✅ {t('sales.paidFull')}
                               </span>
                             )}
                           </td>
                           <td className="text-muted">
-                            {new Date(s.date).toLocaleDateString()}
+                            {new Date(s.date).toLocaleDateString(i18n.language)}
                           </td>
                           <td>
                             {isChicken ? (
                               <span className="badge bg-danger-subtle text-danger px-2 py-1">
-                                ⬇️ -{s.deductedQuantity || s.quantity} Chickens
+                                ⬇️ -{s.deductedQuantity || s.quantity} {t('common.chickensUnit')}
                                 {s.remainingStockBalance !== undefined && (
-                                  <span className="ms-1 fw-bold">(Bal: {s.remainingStockBalance})</span>
+                                  <span className="ms-1 fw-bold">({t('common.bal')}: {s.remainingStockBalance})</span>
                                 )}
                               </span>
                             ) : isEgg ? (
                               <span className="badge bg-info-subtle text-info-emphasis px-2 py-1">
-                                ⬇️ -{s.deductedQuantity || s.quantity} Eggs
+                                ⬇️ -{s.deductedQuantity || s.quantity} {t('common.eggsUnit')}
                                 {s.remainingStockBalance !== undefined && (
-                                  <span className="ms-1 fw-bold">(Bal: {s.remainingStockBalance})</span>
+                                  <span className="ms-1 fw-bold">({t('common.bal')}: {s.remainingStockBalance})</span>
                                 )}
                               </span>
                             ) : (
@@ -393,13 +392,13 @@ const SalesManagement = () => {
                                 className="btn btn-sm btn-outline-primary fw-bold hover-lift"
                                 onClick={() => openEditModal(s)}
                               >
-                                ✏️ Edit
+                                ✏️ {t('common.edit')}
                               </button>
                               <button
                                 className="btn btn-sm btn-outline-danger fw-bold hover-lift"
                                 onClick={() => handleDelete(s._id)}
                               >
-                                🗑️ Delete
+                                🗑️ {t('common.delete')}
                               </button>
                             </div>
                           </td>
@@ -421,7 +420,7 @@ const SalesManagement = () => {
             <div className="modal-content rounded-4 border-0 shadow">
               <div className="modal-header bg-success text-white">
                 <h5 className="modal-title fw-bold">
-                  {isEditing ? '✏️ Edit Sale Entry' : '💰 Record Product Sale'}
+                  {isEditing ? `✏️ ${t('sales.editTitle')}` : `💰 ${t('sales.addTitle')}`}
                 </h5>
                 <button
                   type="button"
@@ -434,32 +433,32 @@ const SalesManagement = () => {
                   {/* Product Type Selector */}
                   <div className="row g-3 mb-3">
                     <div className="col-12 col-md-6">
-                      <label className="form-label fw-bold">Sale Category</label>
+                      <label className="form-label fw-bold">{t('sales.saleCategory')}</label>
                       <select
                         className="form-select form-select-lg"
                         name="productType"
                         value={formData.productType}
                         onChange={handleInputChange}
                       >
-                        <option value="Chicken">🐔 Live Chicken / Flock</option>
-                        <option value="Eggs">🥚 Fresh Farm Eggs</option>
-                        <option value="Other">📦 Other Produce / Manure</option>
+                        <option value="Chicken">🐔 {t('sales.liveChicken')}</option>
+                        <option value="Eggs">🥚 {t('sales.freshEggs')}</option>
+                        <option value="Other">📦 {t('sales.otherProduce')}</option>
                       </select>
                     </div>
 
                     {formData.productType === 'Chicken' && (
                       <div className="col-12 col-md-6">
-                        <label className="form-label fw-bold">Select Specific Flock Breed (Optional)</label>
+                        <label className="form-label fw-bold">{t('sales.selectFlockBreed')}</label>
                         <select
                           className="form-select form-select-lg"
                           name="chickenId"
                           value={formData.chickenId}
                           onChange={handleInputChange}
                         >
-                          <option value="">Any Available Flock ({totalAvailableChickens} total available)</option>
+                          <option value="">{t('sales.anyAvailFlock')} ({totalAvailableChickens} {t('sales.totalAvailLabel')})</option>
                           {chickens.map((c) => (
                             <option key={c._id} value={c._id}>
-                              {c.breed} — {c.quantity} available (₹{c.price}/unit)
+                              {c.breed} — {c.quantity} {t('common.available')} (₹{c.price}/{t('common.unit')})
                             </option>
                           ))}
                         </select>
@@ -468,19 +467,19 @@ const SalesManagement = () => {
 
                     {formData.productType === 'Eggs' && (
                       <div className="col-12 col-md-6">
-                        <label className="form-label fw-bold">Select Egg Production Batch (Optional)</label>
+                        <label className="form-label fw-bold">{t('sales.selectEggBatch')}</label>
                         <select
                           className="form-select form-select-lg"
                           name="eggId"
                           value={formData.eggId}
                           onChange={handleInputChange}
                         >
-                          <option value="">All Available Harvests ({totalAvailableEggs} balance eggs available)</option>
+                          <option value="">{t('sales.allAvailHarvests')} ({totalAvailableEggs} {t('sales.balanceEggsAvail')})</option>
                           {eggs.map((eg) => {
                             const bal = eg.balanceEggs !== undefined ? eg.balanceEggs : Math.max(0, (eg.goodEggs || 0) - (eg.soldEggs || 0));
                             return (
                               <option key={eg._id} value={eg._id} disabled={bal <= 0}>
-                                {eg.breed} ({new Date(eg.productionDate).toLocaleDateString()}) — {bal} eggs in balance (₹{eg.pricePerEgg}/egg)
+                                {eg.breed} ({new Date(eg.productionDate).toLocaleDateString(i18n.language)}) — {bal} {t('sales.eggsInBalance')} (₹{eg.pricePerEgg})
                               </option>
                             );
                           })}
@@ -494,9 +493,9 @@ const SalesManagement = () => {
                     <div className="alert alert-info d-flex align-items-center gap-2 mb-3 py-2">
                       <span className="fs-4">ℹ️</span>
                       <div style={{ fontSize: '0.88rem' }}>
-                        <strong>Automatic Chicken Inventory Sync:</strong> Sold count will automatically reduce flock count.
+                        <strong>{t('sales.autoChickenSyncTitle')}</strong> {t('sales.autoChickenSyncDesc')}
                         <div className="mt-1">
-                          Current Available: <strong>{currentAvailableChickens}</strong> chickens | Balance After Sale: <strong className="text-success">{stockBalanceAfterSale}</strong> chickens
+                          {t('sales.currentAvail')} <strong>{currentAvailableChickens}</strong> {t('common.chickensUnit')} | {t('sales.balanceAfterSale')} <strong className="text-success">{stockBalanceAfterSale}</strong> {t('common.chickensUnit')}
                         </div>
                       </div>
                     </div>
@@ -506,9 +505,9 @@ const SalesManagement = () => {
                     <div className="alert alert-success d-flex align-items-center gap-2 mb-3 py-2">
                       <span className="fs-4">🥚</span>
                       <div style={{ fontSize: '0.88rem' }}>
-                        <strong>Automatic Egg Reduction & Balance:</strong> Sold eggs will automatically be deducted from the egg harvest inventory.
+                        <strong>{t('sales.autoEggSyncTitle')}</strong> {t('sales.autoEggSyncDesc')}
                         <div className="mt-1">
-                          Current Available Stock: <strong>{currentAvailableEggs}</strong> eggs | Balance Remaining After Sale: <strong className="text-success fs-6">{stockBalanceAfterSale}</strong> eggs
+                          {t('sales.currentAvailStock')} <strong>{currentAvailableEggs}</strong> {t('common.eggsUnit')} | {t('sales.balanceRemainingAfterSale')} <strong className="text-success fs-6">{stockBalanceAfterSale}</strong> {t('common.eggsUnit')}
                         </div>
                       </div>
                     </div>
@@ -516,25 +515,25 @@ const SalesManagement = () => {
 
                   <div className="row g-3 mb-3">
                     <div className="col-12 col-md-6">
-                      <label className="form-label fw-bold">Product Description / Name</label>
+                      <label className="form-label fw-bold">{t('sales.productDesc')}</label>
                       <input
                         type="text"
                         className="form-control"
                         name="product"
                         required
-                        placeholder="e.g. Broiler Chicken, Rhode Island Red, Fresh Eggs"
+                        placeholder={t('sales.productPlaceholder')}
                         value={formData.product}
                         onChange={handleInputChange}
                       />
                     </div>
                     <div className="col-12 col-md-6">
-                      <label className="form-label fw-bold">Customer / Buyer Name</label>
+                      <label className="form-label fw-bold">{t('sales.customerName')}</label>
                       <input
                         type="text"
                         className="form-control"
                         name="customerName"
                         required
-                        placeholder="e.g. Metro Supermarket, John Doe"
+                        placeholder={t('sales.customerPlaceholder')}
                         value={formData.customerName}
                         onChange={handleInputChange}
                       />
@@ -543,7 +542,7 @@ const SalesManagement = () => {
 
                   <div className="row g-3 mb-3">
                     <div className="col-12 col-md-4">
-                      <label className="form-label fw-bold">Quantity</label>
+                      <label className="form-label fw-bold">{t('common.quantity')}</label>
                       <input
                         type="number"
                         className="form-control"
@@ -551,18 +550,18 @@ const SalesManagement = () => {
                         required
                         min="1"
                         max={(isChickenType || isEggType) ? currentAvailableStock : undefined}
-                        placeholder="Quantity"
+                        placeholder={t('common.quantity')}
                         value={formData.quantity}
                         onChange={handleInputChange}
                       />
                       {(isChickenType || isEggType) && qtyNum > currentAvailableStock && (
                         <small className="text-danger fw-bold">
-                          Exceeds available balance ({currentAvailableStock})!
+                          {t('sales.exceedsBalance', { avail: currentAvailableStock })}
                         </small>
                       )}
                     </div>
                     <div className="col-12 col-md-4">
-                      <label className="form-label fw-bold">Selling Price per Unit (₹)</label>
+                      <label className="form-label fw-bold">{t('sales.sellingPrice')}</label>
                       <input
                         type="number"
                         className="form-control"
@@ -576,7 +575,7 @@ const SalesManagement = () => {
                       />
                     </div>
                     <div className="col-12 col-md-4">
-                      <label className="form-label fw-bold">Sale Date</label>
+                      <label className="form-label fw-bold">{t('sales.saleDate')}</label>
                       <input
                         type="date"
                         className="form-control"
@@ -591,7 +590,7 @@ const SalesManagement = () => {
                   {/* Customer Payment & Balance Section */}
                   <div className="row g-3 mb-3">
                     <div className="col-12 col-md-6">
-                      <label className="form-label fw-bold">Amount Paid by Customer (₹)</label>
+                      <label className="form-label fw-bold">{t('sales.amountPaid')}</label>
                       <div className="input-group">
                         <span className="input-group-text">₹</span>
                         <input
@@ -609,25 +608,25 @@ const SalesManagement = () => {
                           className="btn btn-outline-secondary"
                           onClick={() => setFormData((prev) => ({ ...prev, amountPaid: calculatedTotalAmount }))}
                         >
-                          Full
+                          {t('sales.fullBtn')}
                         </button>
                       </div>
-                      <small className="text-muted">Leave blank or click "Full" if paid in full</small>
+                      <small className="text-muted">{t('sales.fullHint')}</small>
                     </div>
                     <div className="col-12 col-md-6">
-                      <label className="form-label fw-bold">Payment Balance Status</label>
+                      <label className="form-label fw-bold">{t('sales.paymentBalanceStatus')}</label>
                       <div className="p-2 border rounded-3 bg-light">
                         {paymentBalanceDue > 0 ? (
                           <div className="text-danger fw-bold">
-                            ⚠️ Balance Due from Customer: ₹{paymentBalanceDue.toFixed(2)}
+                            ⚠️ {t('sales.balanceDueCustomer')} ₹{paymentBalanceDue.toFixed(2)}
                           </div>
                         ) : changeDue > 0 ? (
                           <div className="text-primary fw-bold">
-                            💵 Change / Balance Return: ₹{changeDue.toFixed(2)}
+                            💵 {t('sales.changeReturn')} ₹{changeDue.toFixed(2)}
                           </div>
                         ) : (
                           <div className="text-success fw-bold">
-                            ✅ Fully Paid (Balance: ₹0.00)
+                            ✅ {t('sales.fullyPaidZero')}
                           </div>
                         )}
                       </div>
@@ -636,13 +635,13 @@ const SalesManagement = () => {
 
                   {/* Computed Total Amount Display */}
                   <div className="card bg-light border-0 rounded-3 p-3 text-end">
-                    <span className="text-muted fs-7">Calculated Invoice Amount:</span>
+                    <span className="text-muted fs-7">{t('sales.calcInvoiceAmount')}</span>
                     <span className="fs-3 fw-extrabold text-success">
                       ₹{calculatedTotalAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                     {(isChickenType || isEggType) && (
                       <span className="text-muted fs-7 mt-1">
-                        Stock Remaining Balance: <strong>{stockBalanceAfterSale} {isChickenType ? 'chickens' : 'eggs'}</strong>
+                        {t('sales.stockRemainingBalance')} <strong>{stockBalanceAfterSale} {isChickenType ? t('common.chickensUnit') : t('common.eggsUnit')}</strong>
                       </span>
                     )}
                   </div>
@@ -654,14 +653,14 @@ const SalesManagement = () => {
                     className="btn btn-secondary fw-bold"
                     onClick={() => setShowModal(false)}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                   <button
                     type="submit"
                     className="btn btn-success fw-bold px-4"
                     disabled={(isChickenType || isEggType) && qtyNum > currentAvailableStock && !isEditing}
                   >
-                    {isEditing ? 'Save Changes' : 'Confirm & Complete Sale'}
+                    {isEditing ? t('common.save') : t('sales.confirmCompleteSale')}
                   </button>
                 </div>
               </form>

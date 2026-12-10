@@ -95,7 +95,7 @@ const getDashboardData = async (req, res) => {
         type: 'Sale',
         title: `Sold ${s.quantity} x ${s.product} to ${s.customerName}`,
         date: s.date || s.createdAt,
-        status: `$${s.totalAmount}`,
+        status: `₹${s.totalAmount}`,
         badgeClass: 'bg-info'
       });
     });
@@ -106,7 +106,7 @@ const getDashboardData = async (req, res) => {
         type: 'Expense',
         title: `${ex.category}: ${ex.description}`,
         date: ex.date || ex.createdAt,
-        status: `$${ex.amount}`,
+        status: `₹${ex.amount}`,
         badgeClass: 'bg-danger'
       });
     });

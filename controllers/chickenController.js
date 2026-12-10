@@ -42,7 +42,7 @@ const createChicken = async (req, res) => {
           }`,
           amount: totalCost,
           date: purchaseDate || new Date(),
-          remarks: `Auto-recorded from Chicken Flock purchase ($${chickenPrice}/unit)`,
+          remarks: `Auto-recorded from Chicken Flock purchase (₹${chickenPrice}/unit)`,
         });
         linkedExpenseId = expense._id;
       }
@@ -99,7 +99,7 @@ const updateChicken = async (req, res) => {
             }`,
             amount: totalCost,
             date: chicken.purchaseDate,
-            remarks: `Auto-recorded from Chicken Flock purchase ($${chicken.price}/unit)`,
+            remarks: `Auto-recorded from Chicken Flock purchase (₹${chicken.price}/unit)`,
           });
         } else {
           // Create new expense
@@ -110,7 +110,7 @@ const updateChicken = async (req, res) => {
             }`,
             amount: totalCost,
             date: chicken.purchaseDate,
-            remarks: `Auto-recorded from Chicken Flock purchase ($${chicken.price}/unit)`,
+            remarks: `Auto-recorded from Chicken Flock purchase (₹${chicken.price}/unit)`,
           });
           chicken.expenseId = expense._id;
         }
